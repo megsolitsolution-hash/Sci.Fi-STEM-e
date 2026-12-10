@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sci-Fi CoE · ThinkForge | STEM & Innovation Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            sci: {
+              50: '#f0f7ff', 100: '#e0effe', 200: '#b9dffd', 300: '#7cc5fb',
+              400: '#36a7f6', 500: '#0c8ce7', 600: '#006fc5', 700: '#0158a0',
+              800: '#064b84', 900: '#0b3f6e', 950: '#072849'
+            },
+            neon: { cyan: '#22d3ee', purple: '#a78bfa', pink: '#f472b6', lime: '#a3e635' }
+          },
+          fontFamily: { display: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    .nav-item.active { background: linear-gradient(90deg, rgba(12,140,231,0.25), transparent); border-left: 3px solid #0c8ce7; color: #7cc5fb; }
+    .dark .nav-item.active { background: linear-gradient(90deg, rgba(34,211,238,0.15), transparent); border-left-color: #22d3ee; color: #67e8f9; }
+    .glass { background: rgba(255,255,255,0.7); backdrop-filter: blur(12px); }
+    .dark .glass { background: rgba(15,23,42,0.75); }
+    .card-hover { transition: transform 0.2s, box-shadow 0.2s; }
+    .card-hover:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -8px rgb(0 0 0 / 0.15); }
+    .progress-ring { transition: stroke-dashoffset 0.6s ease; }
+    .file-preview { max-height: 120px; object-fit: cover; }
+    .glow-cyan { box-shadow: 0 0 20px rgba(34,211,238,0.25); }
+    .sidebar { width: 260px; min-width: 260px; }
+    .sidebar.collapsed { width: 72px; min-width: 72px; }
+    .sidebar.collapsed .nav-label, .sidebar.collapsed .brand-text, .sidebar.collapsed .section-label { display: none; }
+    .sidebar.collapsed .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+    @media (max-width: 1023px) {
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; transform: translateX(-100%); transition: transform 0.25s; }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; }
+      .sidebar-overlay.show { display: block; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
+
+  <!-- ==================== AUTH ==================== -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-sci-900 via-indigo-950 to-slate-950"></div>
+    <div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(circle at 20% 30%, #0c8ce7 0%, transparent 40%), radial-gradient(circle at 80% 70%, #a78bfa 0%, transparent 35%);"></div>
+    <div class="relative w-full max-w-md bg-white/95 dark:bg-slate-900/95 rounded-2xl shadow-2xl overflow-hidden border border-white/10">
+      <div class="p-8">
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-sci-500 to-indigo-600 mb-4 shadow-lg glow-cyan">
+            <i class="fas fa-rocket text-2xl text-white"></i>
+          </div>
+          <h1 class="text-2xl font-extrabold tracking-tight">ThinkForge</h1>
+          <p class="text-sci-600 dark:text-sci-400 text-sm font-medium mt-0.5">Sci-Fi Centre of Excellence</p>
+          <p class="text-slate-500 text-xs mt-2">STEM · Design Thinking · Innovation Lab</p>
+        </div>
+        <div class="flex mb-6 bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
+          <button id="tabLogin" class="flex-1 py-2.5 rounded-lg font-semibold text-sm bg-white dark:bg-slate-700 shadow text-sci-600">Login</button>
+          <button id="tabRegister" class="flex-1 py-2.5 rounded-lg font-medium text-sm text-slate-500">Register</button>
+        </div>
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1.5">Email</label>
+            <input type="email" id="loginEmail" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-sci-500 outline-none" placeholder="you@school.com" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1.5">Password</label>
+            <input type="password" id="loginPassword" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-sci-500 outline-none" placeholder="••••••••" />
+          </div>
+          <button type="submit" class="w-full py-3 bg-gradient-to-r from-sci-600 to-indigo-600 hover:from-sci-500 hover:to-indigo-500 text-white font-semibold rounded-xl transition shadow-lg">Enter Lab</button>
+        </form>
+        <form id="registerForm" class="space-y-4 hidden">
+          <div>
+            <label class="block text-sm font-medium mb-1.5">Full Name</label>
+            <input type="text" id="regName" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-sci-500 outline-none" placeholder="Your name" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1.5">Email</label>
+            <input type="email" id="regEmail" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-sci-500 outline-none" placeholder="you@school.com" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1.5">Password</label>
+            <input type="password" id="regPassword" required minlength="4" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-sci-500 outline-none" placeholder="Min 4 characters" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1.5">I am a</label>
+            <select id="regRole" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-sci-500 outline-none">
+              <option value="student">Student Explorer</option>
+              <option value="teacher">Teacher / Mentor</option>
+              <option value="principal">Principal / PoC</option>
+              <option value="developer">Main Admin / Developer</option>
+            </select>
+            <p class="text-xs text-slate-400 mt-1.5">New accounts need admin approval (first Main Admin is auto-approved).</p>
+          </div>
+          <button type="submit" class="w-full py-3 bg-gradient-to-r from-sci-600 to-indigo-600 text-white font-semibold rounded-xl">Request Access</button>
+        </form>
+        <p class="text-center text-xs text-slate-400 mt-6">All data stays in your browser · Sci-Fi Centre of Excellence</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APP SHELL ==================== -->
+  <div id="app" class="hidden min-h-screen flex">
+    <!-- Mobile overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar" class="sidebar bg-slate-900 text-slate-300 flex flex-col h-screen sticky top-0 border-r border-slate-800">
+      <!-- Brand -->
+      <div class="h-16 flex items-center gap-3 px-4 border-b border-slate-800 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sci-500 to-indigo-600 flex items-center justify-center text-white shrink-0 shadow">
+          <i class="fas fa-rocket"></i>
+        </div>
+        <div class="brand-text min-w-0">
+          <p class="font-bold text-white text-sm leading-tight truncate">ThinkForge</p>
+          <p class="text-[10px] text-sci-400 truncate">Sci-Fi CoE</p>
+        </div>
+        <button id="collapseSidebar" class="ml-auto p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hidden lg:block" title="Collapse">
+          <i class="fas fa-angles-left text-xs"></i>
+        </button>
+      </div>
+
+      <!-- Nav -->
+      <nav class="flex-1 overflow-y-auto sidebar-scroll py-3 px-2 space-y-0.5">
+        <p class="section-label px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Learn</p>
+        <button data-page="dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <i class="fas fa-th-large w-5 text-center text-sci-400"></i><span class="nav-label">Dashboard</span>
+        </button>
+        <button data-page="courses" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <i class="fas fa-book-open w-5 text-center text-sky-400"></i><span class="nav-label">Courses</span>
+        </button>
+        <button data-page="modules" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <i class="fas fa-cubes w-5 text-center text-indigo-400"></i><span class="nav-label">STEM Modules</span>
+        </button>
+        <button data-page="worksheets" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <i class="fas fa-puzzle-piece w-5 text-center text-orange-400"></i><span class="nav-label">Worksheets</span>
+        </button>
+        <button data-page="library" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <i class="fas fa-layer-group w-5 text-center text-emerald-400"></i><span class="nav-label">Library</span>
+        </button>
+
+        <p class="section-label px-3 py-1.5 mt-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Create</p>
+        <button data-page="aistudio" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <i class="fas fa-robot w-5 text-center text-purple-400"></i><span class="nav-label">AI Studio</span>
+        </button>
+        <button data-page="myproject" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <i class="fas fa-lightbulb w-5 text-center text-amber-400"></i><span class="nav-label">My Project</span>
+        </button>
+        <button data-page="challenges" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <i class="fas fa-trophy w-5 text-center text-yellow-400"></i><span class="nav-label">Challenges</span>
+        </button>
+        <button data-page="files" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <i class="fas fa-folder-open w-5 text-center text-cyan-400"></i><span class="nav-label">Shared Files</span>
+        </button>
+
+        <p class="section-label px-3 py-1.5 mt-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Track</p>
+        <button data-page="progress" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <i class="fas fa-chart-line w-5 text-center text-teal-400"></i><span class="nav-label">Progress</span>
+        </button>
+        <button data-page="assessment" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <i class="fas fa-clipboard-check w-5 text-center text-rose-400"></i><span class="nav-label">Assessment</span>
+        </button>
+        <button data-page="certification" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <i class="fas fa-medal w-5 text-center text-emerald-400"></i><span class="nav-label">Badges</span>
+        </button>
+
+        <div id="staffNavSection" class="hidden">
+          <p class="section-label px-3 py-1.5 mt-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Staff</p>
+          <button id="teacherNav" data-page="teacher" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+            <i class="fas fa-chalkboard-teacher w-5 text-center text-amber-400"></i><span class="nav-label">Teacher Panel</span>
+          </button>
+          <button id="adminNav" data-page="admin" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+            <i class="fas fa-user-shield w-5 text-center text-sci-400"></i><span class="nav-label">Admin Panel</span>
+          </button>
+        </div>
+
+        <span id="customNavDesktop" class="block"></span>
+      </nav>
+
+      <!-- User footer in sidebar -->
+      <div class="p-3 border-t border-slate-800 shrink-0">
+        <button data-page="profile" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <div id="sideAvatar" class="w-8 h-8 rounded-full bg-sci-600 text-white flex items-center justify-center text-xs font-bold shrink-0"></div>
+          <div class="nav-label min-w-0 text-left">
+            <p id="sideName" class="font-semibold text-white text-sm truncate"></p>
+            <p id="sideRole" class="text-[10px] text-slate-400 truncate"></p>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+      <!-- Top bar -->
+      <header class="h-14 shrink-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 gap-3 sticky top-0 z-40">
+        <div class="flex items-center gap-2">
+          <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" onclick="openSidebar()">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div>
+            <h2 id="pageTitle" class="font-bold text-base leading-tight">Dashboard</h2>
+            <p id="pageSubtitle" class="text-[11px] text-slate-500 hidden sm:block">Welcome to ThinkForge</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="themeToggle" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" title="Theme">
+            <i class="fas fa-moon dark:hidden"></i>
+            <i class="fas fa-sun hidden dark:inline"></i>
+          </button>
+          <div class="relative">
+            <button id="userMenuBtn" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-sci-600 hover:bg-sci-500 text-white text-sm font-medium shadow">
+              <div id="userAvatar" class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-[10px] font-bold"></div>
+              <span id="userNameDisplay" class="hidden sm:inline max-w-[80px] truncate"></span>
+              <i class="fas fa-chevron-down text-[10px] opacity-80"></i>
+            </button>
+            <div id="userDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 py-2 z-50">
+              <div class="px-4 py-2 border-b border-slate-100 dark:border-slate-700">
+                <p id="userDropdownName" class="text-sm font-semibold"></p>
+                <p id="userRoleDisplay" class="text-xs text-slate-500"></p>
+                <p id="userDropdownEmail" class="text-xs text-slate-400 truncate"></p>
+              </div>
+              <button data-page="profile" class="nav-btn w-full text-left px-4 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-700">
+                <i class="fas fa-user-circle mr-2 text-sci-500"></i> My Profile
+              </button>
+              <button id="logoutBtn" class="w-full text-left px-4 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-700 text-red-600">
+                <i class="fas fa-sign-out-alt mr-2"></i> Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <!-- DASHBOARD -->
+        <section id="page-dashboard" class="page">
+          <div id="dashAnnouncements" class="mb-6 space-y-3"></div>
+          <div id="roleDashboard"></div>
+        </section>
+
+        <!-- COURSES -->
+        <section id="page-courses" class="page hidden">
+          <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <p class="text-slate-500 text-sm">Science & Maths with unique learning paths · NCERT-aligned</p>
+            </div>
+            <div class="flex gap-2">
+              <select id="filterClass" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+                <option value="all">All Classes</option>
+                <option value="6">Class 6</option><option value="7">Class 7</option>
+                <option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option>
+              </select>
+              <select id="filterSubject" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+                <option value="all">All Subjects</option>
+                <option value="Science">Science</option><option value="Maths">Maths</option>
+              </select>
+            </div>
+          </div>
+          <div id="coursesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- LIBRARY -->
+        <section id="page-library" class="page hidden">
+          <div id="libraryListView">
+            <div class="mb-4">
+              <input type="search" id="searchLibrary" placeholder="Search lessons, topics, energizers..." class="w-full max-w-md px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-sci-500 outline-none" />
+            </div>
+            <div id="libraryGrid" class="space-y-4"></div>
+          </div>
+          <div id="lessonDetailView" class="hidden">
+            <button id="backToLibrary" class="mb-4 text-sci-600 hover:underline flex items-center gap-2 text-sm font-medium">
+              <i class="fas fa-arrow-left"></i> Back to Library
+            </button>
+            <div id="lessonDetailContent"></div>
+          </div>
+        </section>
+
+        <!-- MODULES -->
+        <section id="page-modules" class="page hidden">
+          <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <p class="text-slate-500 text-sm">Everyday Science · Applied Maths · Engineering · Technology · Innovation</p>
+            <button id="btnNewModuleEntry" class="hidden px-4 py-2.5 bg-sci-600 hover:bg-sci-500 text-white font-medium rounded-xl flex items-center gap-2">
+              <i class="fas fa-plus"></i> Add Topic
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-6" id="moduleTabs">
+            <button data-module="everyday-science" class="module-tab px-4 py-2 rounded-xl text-sm font-medium bg-sci-600 text-white">Everyday Science</button>
+            <button data-module="applied-maths" class="module-tab px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Applied Mathematics</button>
+            <button data-module="engineering" class="module-tab px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Engineering</button>
+            <button data-module="technology" class="module-tab px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Technology</button>
+            <button data-module="innovation" class="module-tab px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Innovation</button>
+          </div>
+          <div id="moduleFormContainer" class="hidden mb-8 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm"></div>
+          <div id="moduleEntriesList" class="space-y-4"></div>
+        </section>
+
+        <!-- AI STUDIO -->
+        <section id="page-aistudio" class="page hidden">
+          <p id="aiStudioSubtitle" class="text-slate-500 text-sm mb-6">Study helper & teaching tools</p>
+          <div id="aiStudentView" class="hidden">
+            <div class="max-w-2xl mx-auto bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center text-purple-600"><i class="fas fa-search text-xl"></i></div>
+                <div>
+                  <h3 class="font-bold text-lg">Ask / Search</h3>
+                  <p class="text-sm text-slate-500">Search lessons & topics. Teacher tools are for staff only.</p>
+                </div>
+              </div>
+              <div class="flex gap-2 mb-4">
+                <input type="text" id="aiStudentQuery" class="flex-1 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-purple-500 outline-none" placeholder="e.g. magnets, fractions, force..." />
+                <button id="aiStudentSearchBtn" class="px-5 py-3 bg-purple-600 hover:bg-purple-500 text-white font-medium rounded-xl"><i class="fas fa-search"></i></button>
+              </div>
+              <div id="aiStudentResults" class="space-y-3 min-h-[80px]"></div>
+            </div>
+          </div>
+          <div id="aiStaffView" class="hidden">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8" id="aiStaffToolsGrid">
+              <button type="button" onclick="aiShowTool('lesson')" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:ring-2 hover:ring-purple-400 text-left card-hover">
+                <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center text-purple-600 mb-3"><i class="fas fa-chalkboard-teacher text-xl"></i></div>
+                <h3 class="font-bold">Lesson Plan (5E)</h3>
+                <p class="text-sm text-slate-500 mt-1">Outlines from topic + class</p>
+              </button>
+              <button type="button" onclick="aiShowTool('quiz')" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:ring-2 hover:ring-sci-400 text-left card-hover">
+                <div class="w-12 h-12 rounded-xl bg-sci-100 dark:bg-sci-900/40 flex items-center justify-center text-sci-600 mb-3"><i class="fas fa-question-circle text-xl"></i></div>
+                <h3 class="font-bold">Quiz Builder</h3>
+                <p class="text-sm text-slate-500 mt-1">MCQ, short answer, T/F</p>
+              </button>
+              <button type="button" onclick="aiShowTool('rubric')" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:ring-2 hover:ring-emerald-400 text-left card-hover">
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center text-emerald-600 mb-3"><i class="fas fa-clipboard-list text-xl"></i></div>
+                <h3 class="font-bold">Rubric Builder</h3>
+                <p class="text-sm text-slate-500 mt-1">4-level project rubrics</p>
+              </button>
+              <button type="button" onclick="aiShowTool('organiser')" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:ring-2 hover:ring-amber-400 text-left card-hover">
+                <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-amber-600 mb-3"><i class="fas fa-project-diagram text-xl"></i></div>
+                <h3 class="font-bold">Graphic Organisers</h3>
+                <p class="text-sm text-slate-500 mt-1">KWL, Venn, Concept maps</p>
+              </button>
+              <button type="button" onclick="aiShowTool('diff')" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:ring-2 hover:ring-rose-400 text-left card-hover">
+                <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-900/40 flex items-center justify-center text-rose-600 mb-3"><i class="fas fa-users text-xl"></i></div>
+                <h3 class="font-bold">Differentiation</h3>
+                <p class="text-sm text-slate-500 mt-1">Scaffold & enrichment</p>
+              </button>
+              <button type="button" onclick="aiShowTool('exit')" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:ring-2 hover:ring-cyan-400 text-left card-hover">
+                <div class="w-12 h-12 rounded-xl bg-cyan-100 dark:bg-cyan-900/40 flex items-center justify-center text-cyan-600 mb-3"><i class="fas fa-door-open text-xl"></i></div>
+                <h3 class="font-bold">Exit Tickets</h3>
+                <p class="text-sm text-slate-500 mt-1">Quick checks for understanding</p>
+              </button>
+            </div>
+            <div id="aiToolPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 mb-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg" id="aiToolTitle">Generator</h3>
+                <button onclick="document.getElementById('aiToolPanel').classList.add('hidden')" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                <div>
+                  <label class="block text-sm font-medium mb-1">Class</label>
+                  <select id="aiClass" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+                    <option value="6">6</option><option value="7">7</option><option value="8" selected>8</option><option value="9">9</option><option value="10">10</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1">Subject</label>
+                  <select id="aiSubject" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+                    <option value="Science">Science</option><option value="Maths">Maths</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1">Topic</label>
+                  <input type="text" id="aiTopic" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" placeholder="e.g. Force and Pressure" />
+                </div>
+              </div>
+              <div id="aiExtraFields" class="mb-4"></div>
+              <button id="aiGenerateBtn" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-medium rounded-xl flex items-center gap-2">
+                <i class="fas fa-magic"></i> Generate
+              </button>
+            </div>
+            <div id="aiOutputPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg">Generated Output</h3>
+                <div class="flex gap-2">
+                  <button onclick="navigator.clipboard.writeText(document.getElementById('aiOutputText').innerText); toast('Copied!','success')" class="px-3 py-1.5 text-sm rounded-lg bg-slate-100 dark:bg-slate-800"><i class="fas fa-copy mr-1"></i>Copy</button>
+                  <button onclick="document.getElementById('aiOutputPanel').classList.add('hidden')" class="px-3 py-1.5 text-sm rounded-lg bg-slate-100 dark:bg-slate-800"><i class="fas fa-times"></i></button>
+                </div>
+              </div>
+              <div id="aiOutputText" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 max-h-[60vh] overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap font-mono"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- WORKSHEETS -->
+        <section id="page-worksheets" class="page hidden">
+          <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <p class="text-slate-500 text-sm">Play, learn, submit — staff can create & edit</p>
+            <div class="flex gap-2 flex-wrap">
+              <button id="wsTabNew" class="px-4 py-2 rounded-xl text-sm font-medium bg-orange-500 text-white">New</button>
+              <button id="wsTabSub" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Submitted</button>
+              <button id="btnNewWorksheet" class="hidden px-4 py-2.5 bg-sci-600 hover:bg-sci-500 text-white font-medium rounded-xl flex items-center gap-2">
+                <i class="fas fa-plus"></i> Create
+              </button>
+            </div>
+          </div>
+          <div id="worksheetFormContainer" class="hidden mb-8 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800"></div>
+          <div id="worksheetsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+          <div id="worksheetPlayer" class="hidden mt-6">
+            <button id="backToWsGrid" class="mb-4 text-orange-600 hover:underline flex items-center gap-2 text-sm font-medium">
+              <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <div id="worksheetPlayerContent" class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800"></div>
+          </div>
+        </section>
+
+        <!-- MY PROJECT -->
+        <section id="page-myproject" class="page hidden">
+          <div class="mb-6 flex justify-between items-center gap-4">
+            <p class="text-slate-500 text-sm">Document Project Energizers and STEM builds</p>
+            <button id="btnNewProject" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-white font-medium rounded-xl flex items-center gap-2">
+              <i class="fas fa-plus"></i> Add Entry
+            </button>
+          </div>
+          <div id="projectFormBox" class="hidden mb-6 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+            <input type="text" id="projTitle" placeholder="Project title" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+            <textarea id="projDesc" rows="3" placeholder="What did you build / learn?" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea>
+            <div class="flex gap-2">
+              <button id="saveProjBtn" class="px-4 py-2 bg-amber-500 text-white rounded-xl text-sm">Save</button>
+              <button id="cancelProjBtn" class="px-4 py-2 bg-slate-200 dark:bg-slate-700 rounded-xl text-sm">Cancel</button>
+            </div>
+          </div>
+          <div id="projectList" class="space-y-3"></div>
+        </section>
+
+        <!-- CHALLENGES -->
+        <section id="page-challenges" class="page hidden">
+          <p class="text-slate-500 text-sm mb-6">Weekly STEM challenges — complete and earn recognition</p>
+          <div id="challengesList" class="space-y-4"></div>
+        </section>
+
+        <!-- ASSESSMENT -->
+        <section id="page-assessment" class="page hidden">
+          <p class="text-slate-500 text-sm mb-6">Worksheet scores and lesson completion</p>
+          <div id="assessmentContent" class="space-y-4"></div>
+        </section>
+
+        <!-- CERTIFICATION -->
+        <section id="page-certification" class="page hidden">
+          <p class="text-slate-500 text-sm mb-6">Earn badges as you complete modules and worksheets</p>
+          <div id="certificationContent" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- PROGRESS -->
+        <section id="page-progress" class="page hidden">
+          <p class="text-slate-500 text-sm mb-6">Track completed lessons and energizers</p>
+          <div id="progressContent" class="space-y-6"></div>
+        </section>
+
+        <!-- PROFILE -->
+        <section id="page-profile" class="page hidden">
+          <div class="max-w-xl bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-5 shadow-sm">
+            <div class="flex items-center gap-4">
+              <div id="profileAvatarBig" class="w-16 h-16 rounded-full bg-sci-600 text-white flex items-center justify-center text-2xl font-bold"></div>
+              <div>
+                <p id="profileNameBig" class="text-xl font-bold"></p>
+                <p id="profileRoleBadge" class="text-sm text-slate-500"></p>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Full Name</label>
+              <input type="text" id="profileName" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Email</label>
+              <input type="email" id="profileEmail" disabled class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-500 cursor-not-allowed" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Role</label>
+              <input type="text" id="profileRole" disabled class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-500 cursor-not-allowed" />
+            </div>
+            <hr class="border-slate-200 dark:border-slate-800" />
+            <h3 class="font-bold">Change Password</h3>
+            <div>
+              <label class="block text-sm font-medium mb-1">Current Password</label>
+              <input type="password" id="profileOldPass" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">New Password</label>
+              <input type="password" id="profileNewPass" minlength="4" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Confirm New</label>
+              <input type="password" id="profileNewPass2" minlength="4" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+            </div>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button id="saveProfileBtn" class="px-5 py-2.5 bg-sci-600 hover:bg-sci-500 text-white font-medium rounded-xl"><i class="fas fa-save mr-1"></i> Save</button>
+              <button id="profileLogoutBtn" class="px-5 py-2.5 bg-red-50 dark:bg-red-900/30 text-red-600 font-medium rounded-xl"><i class="fas fa-sign-out-alt mr-1"></i> Logout</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TEACHER -->
+        <section id="page-teacher" class="page hidden">
+          <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <p class="text-slate-500 text-sm">Create & manage STEM content + Project Energizers</p>
+            <button id="btnNewLesson" class="px-4 py-2.5 bg-sci-600 hover:bg-sci-500 text-white font-medium rounded-xl flex items-center gap-2">
+              <i class="fas fa-plus"></i> New Lesson
+            </button>
+          </div>
+          <div id="lessonFormContainer" class="hidden mb-8 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800"></div>
+          <div id="teacherLessonsList" class="space-y-3"></div>
+        </section>
+
+        <!-- FILES -->
+        <section id="page-files" class="page hidden">
+          <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <p class="text-slate-500 text-sm">Upload once — available by access rules</p>
+            <button id="btnUploadSharedFile" class="px-4 py-2.5 bg-sci-600 hover:bg-sci-500 text-white font-medium rounded-xl flex items-center gap-2">
+              <i class="fas fa-cloud-upload-alt"></i> Upload
+            </button>
+          </div>
+          <div id="sharedFileForm" class="hidden mb-6 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4"></div>
+          <div id="sharedFilesList" class="space-y-3"></div>
+        </section>
+
+        <!-- CUSTOM -->
+        <section id="page-custom" class="page hidden">
+          <div class="mb-6 flex justify-between items-center gap-4">
+            <div>
+              <h2 class="text-xl font-bold" id="customPageTitle">Custom Feature</h2>
+              <p class="text-slate-500 text-sm" id="customPageDesc"></p>
+            </div>
+            <button id="btnNewCustomEntry" class="hidden px-4 py-2.5 bg-sci-600 text-white font-medium rounded-xl flex items-center gap-2">
+              <i class="fas fa-plus"></i> Add Content
+            </button>
+          </div>
+          <div id="customEntryForm" class="hidden mb-8 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4"></div>
+          <div id="customEntriesList" class="space-y-4"></div>
+        </section>
+
+        <!-- ADMIN -->
+        <section id="page-admin" class="page hidden">
+          <p class="text-slate-500 text-sm mb-6">Full control · Users · Features · Announcements</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+              <h3 class="font-bold mb-3">Main Admin Accounts <span class="text-sm font-normal text-slate-500">(max 5)</span></h3>
+              <div id="adminSlotsList" class="space-y-2"></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+              <h3 class="font-bold mb-3">Site Features</h3>
+              <div class="space-y-3" id="featureToggles">
+                <label class="flex items-center justify-between gap-3 cursor-pointer"><span>Courses</span><input type="checkbox" id="featCourses" class="w-5 h-5 rounded text-sci-600" checked /></label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer"><span>STEM Modules</span><input type="checkbox" id="featModules" class="w-5 h-5 rounded text-sci-600" checked /></label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer"><span>Library</span><input type="checkbox" id="featLibrary" class="w-5 h-5 rounded text-sci-600" checked /></label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer"><span>Progress</span><input type="checkbox" id="featProgress" class="w-5 h-5 rounded text-sci-600" checked /></label>
+                <button id="saveFeaturesBtn" class="mt-2 px-4 py-2 bg-sci-600 text-white text-sm rounded-xl">Save Settings</button>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="font-bold">Custom Features</h3>
+                <p class="text-sm text-slate-500">Add Modules, Labs, or any custom area to the menu</p>
+              </div>
+              <button id="btnAddCustomFeature" class="px-3 py-2 bg-sci-600 text-white text-sm rounded-xl flex items-center gap-2"><i class="fas fa-plus"></i> Add Feature</button>
+            </div>
+            <div id="customFeatureForm" class="hidden mb-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 space-y-3"></div>
+            <div id="customFeaturesList" class="space-y-2"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <h3 class="font-bold">Dashboard Announcements</h3>
+              <button id="btnAddAnnouncement" class="px-3 py-2 bg-sci-600 text-white text-sm rounded-xl flex items-center gap-2"><i class="fas fa-plus"></i> Add Card</button>
+            </div>
+            <div id="announcementForm" class="hidden mb-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 space-y-3"></div>
+            <div id="announcementsList" class="space-y-2"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+            <h3 class="font-bold mb-3">All Users</h3>
+            <div id="allUsersList" class="space-y-2 overflow-x-auto"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[100] hidden px-4 py-3 rounded-xl shadow-lg text-white text-sm font-medium max-w-sm"></div>
+
+  <script>
+    // ==================== STORAGE ====================
+    const memoryStore = {};
+    let storageAvailable = true;
+    try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); } catch(e) { storageAvailable = false; }
+    const store = {
+      get(k) { try { return storageAvailable ? localStorage.getItem(k) : (memoryStore[k]??null); } catch(e){ return memoryStore[k]??null; } },
+      set(k,v) { try { if(storageAvailable) localStorage.setItem(k,v); else memoryStore[k]=v; } catch(e){ memoryStore[k]=v; } },
+      remove(k) { try { if(storageAvailable) localStorage.removeItem(k); else delete memoryStore[k]; } catch(e){ delete memoryStore[k]; } }
+    };
+
+    const STORAGE_KEYS = {
+      users:'tf_users', lessons:'tf_lessons', progress:'tf_progress', currentUser:'tf_currentUser',
+      modules:'tf_modules', siteConfig:'tf_siteConfig', customFeatures:'tf_customFeatures',
+      customEntries:'tf_customEntries', sharedFiles:'tf_sharedFiles', worksheets:'tf_worksheets',
+      wsSubmissions:'tf_wsSubmissions', projects:'tf_projects', activityLog:'tf_activityLog'
+    };
+
+    const DEFAULT_SITE_CONFIG = {
+      features: { courses:true, modules:true, library:true, progress:true },
+      announcements: [{ id:'ann1', title:'Welcome to ThinkForge', body:'STEM + Design Thinking from Sci-Fi Centre of Excellence. Explore modules, worksheets, and AI Studio.', link:'modules' }]
+    };
+
+    let siteConfig = {...DEFAULT_SITE_CONFIG};
+    let customFeatures = [], customEntries = [], sharedFiles = [];
+    let currentCustomFeatureId = null;
+    let currentUser = null, lessons = [], moduleEntries = [], worksheets = [];
+    let progress = {}, wsSubmissions = {}, studentProjects = [], activityLog = [];
+    let currentModuleTab = 'everyday-science', currentWsTab = 'new', currentPlayingWs = null;
+    let pendingFile = null, pendingModuleFile = null, pendingCeFile = null, pendingSfFile = null;
+
+    const MODULE_NAMES = {
+      'everyday-science':'Everyday Science','applied-maths':'Applied Mathematics',
+      'engineering':'Engineering','technology':'Technology','innovation':'Innovation'
+    };
+    const MAX_DEVELOPERS = 5;
+
+    const DEMO_MODULES = [
+      { id:'mod1', module:'everyday-science', topic:'Kitchen Chemistry', theme:'Science in cooking & cleaning', activities:'Test pH with red cabbage\nSeparate salt & pepper with static\nLava lamp with oil & tablet\nYeast fermentation', prototypes:'pH indicator kit\nDensity column', outcomes:'Identify acids/bases, density, safe household experiments.', studyMaterial:'pH 0–14. Density = mass/volume. Oil floats on water.', notes:'Materials: cabbage, vinegar, baking soda, oil.', file:null, createdBy:'system', createdAt:Date.now() },
+      { id:'mod2', module:'applied-maths', topic:'Math in the Marketplace', theme:'Percentages & real decisions', activities:'Unit prices\nDiscounts & GST\nFamily budget\nCrowd estimation', prototypes:'Smart Shopper card\nExpense tracker', outcomes:'Apply % and ratios to financial decisions.', studyMaterial:'% = (part/whole)×100. Unit price = total÷qty.', notes:'Use local flyers.', file:null, createdBy:'system', createdAt:Date.now() },
+      { id:'mod3', module:'engineering', topic:'Bridge Challenge', theme:'Structure & force', activities:'Paper beam shapes\nSpaghetti truss\nArches vs beams\nDeflection tests', prototypes:'Truss bridge\nBeam tester', outcomes:'Tension, compression, geometry & strength.', studyMaterial:'Triangles distribute force. I-beams strong & light.', notes:'Spaghetti, glue, straws, weights.', file:null, createdBy:'system', createdAt:Date.now() },
+      { id:'mod4', module:'technology', topic:'Simple Circuits & Sensors', theme:'Making electricity work', activities:'Series/parallel LEDs\nPaper circuit card\nMoisture sensor\nAuto-light flowchart', prototypes:'LED card\nMoisture alert', outcomes:'Current flow, sensors, closed loops.', studyMaterial:'Series one path, parallel multiple. Check LED polarity.', notes:'Coin cells, copper tape, LEDs.', file:null, createdBy:'system', createdAt:Date.now() },
+      { id:'mod5', module:'innovation', topic:'Problem to Prototype', theme:'Design thinking for community', activities:'Identify local problem\nInterview 3 people\n10 ideas → select 2\nLow-fi prototype + feedback', prototypes:'Cardboard prototype\nPitch poster', outcomes:'Empathy, ideation, prototyping, communication.', studyMaterial:'Empathise → Define → Ideate → Prototype → Test.', notes:'Iterate over perfection.', file:null, createdBy:'system', createdAt:Date.now() }
+    ];
+
+    const DEMO_WORKSHEETS = [
+      { id:'ws1', type:'master-word', title:'Master the Word! – Magnets', class:'6', subject:'Science', instructions:'Type the correct word for each hint.', content:'Magnet | Attracts iron\nNorth Pole | Points north\nRepel | Like poles\nAttract | Unlike poles\nCompass | Uses Earth magnetism', createdBy:'system', createdAt:Date.now() },
+      { id:'ws2', type:'quiz-time', title:'Quiz Time! – Force and Pressure', class:'8', subject:'Science', instructions:'Choose the correct option.', content:'SI unit of pressure? | Newton | Pascal | Joule | Watt | B\nPressure = ? | Force × Area | Force / Area | Mass × Velocity | Force + Area | B\nLiquid pressure increases with? | Height | Depth | Temperature | Colour | B\nSharp knife cuts better because? | Less force | Smaller area → more pressure | More friction | Heavier | B', createdBy:'system', createdAt:Date.now() },
+      { id:'ws3', type:'match-invention', title:'Match the Invention!', class:'all', subject:'STEM', instructions:'Match tool with use.', content:'Microscope | See tiny cells\nThermometer | Measure temperature\nBar magnet | Show poles\nLens | Focus light\nSpring balance | Measure force', createdBy:'system', createdAt:Date.now() },
+      { id:'ws4', type:'hidden-word', title:'Hidden Word – Heat', class:'7', subject:'Science', instructions:'Unscramble heat words.', content:'CONDUCTION\nCONVECTION\nRADIATION\nINSULATOR\nTHERMOMETER', createdBy:'system', createdAt:Date.now() }
+    ];
+
+    const WS_TYPE_META = {
+      'master-word':{ label:'Master the Word!', icon:'fa-spell-check', color:'bg-lime-100 dark:bg-lime-900/40', accent:'text-lime-700' },
+      'hidden-word':{ label:'Hidden Word', icon:'fa-search', color:'bg-orange-100 dark:bg-orange-900/40', accent:'text-orange-700' },
+      'match-invention':{ label:'Match!', icon:'fa-lightbulb', color:'bg-slate-200 dark:bg-slate-700', accent:'text-slate-700' },
+      'drag-solve':{ label:'Drag to Solve', icon:'fa-hand-pointer', color:'bg-sky-100 dark:bg-sky-900/40', accent:'text-sky-700' },
+      'daily-fixes':{ label:'Daily Fixes!', icon:'fa-wrench', color:'bg-rose-100 dark:bg-rose-900/40', accent:'text-rose-700' },
+      'quiz-time':{ label:'Quiz Time!', icon:'fa-question-circle', color:'bg-yellow-100 dark:bg-yellow-900/40', accent:'text-yellow-700' },
+      'custom':{ label:'Custom', icon:'fa-star', color:'bg-indigo-100 dark:bg-indigo-900/40', accent:'text-indigo-700' }
+    };
+
+    const DEMO_LESSONS = [
+      { id:'demo1', class:'6', subject:'Science', chapter:'Exploring Magnets', title:'Magnet Magic – Poles That Never Rest', approach:'Mystery box challenge with household items before definitions.', content:'Magnets have N & S poles. Like repel, unlike attract. Earth is a giant magnet. Iron, nickel, cobalt are magnetic.', energizer:'Build a Magnetic Compass: magnetise a needle, float on cork in water, map classroom directions.', file:null, createdBy:'system', createdAt:Date.now() },
+      { id:'demo2', class:'7', subject:'Science', chapter:'Heat', title:'Heat Detective – Conduction, Convection & Radiation', approach:'Classroom as mini weather station; experience before naming methods.', content:'Heat flows hot→cold. Conduction in solids, convection in fluids, radiation needs no medium.', energizer:'Solar Oven from box, foil, black paper. Measure temperature rise of water/chocolate.', file:null, createdBy:'system', createdAt:Date.now() },
+      { id:'demo3', class:'8', subject:'Science', chapter:'Force and Pressure', title:'Invisible Push – Force, Pressure & Everyday Magic', approach:'Why does a sharp knife cut better? Invent pressure before the formula.', content:'Pressure = Force/Area. SI unit Pascal. Liquid pressure increases with depth. Atmospheric ~10⁵ Pa.', energizer:'Two bottles: one hole vs three at different heights. Observe jets and explain with pressure.', file:null, createdBy:'system', createdAt:Date.now() },
+      { id:'demo4', class:'6', subject:'Maths', chapter:'Knowing Our Numbers', title:'From Thousands to Crores', approach:'Large numbers as stories of population and money.', content:'Indian place-value: Ones to Crores. International: Millions, Billions. Estimation & comparison.', energizer:'Population Detective: 5 states data, bar graph, one surprising fact.', file:null, createdBy:'system', createdAt:Date.now() },
+      { id:'demo5', class:'10', subject:'Science', chapter:'Chemical Reactions', title:'Chemistry is Change', approach:'Magic demos (colour, gas, precipitate) then reverse-engineer equations.', content:'Balancing, combination, decomposition, displacement, redox. Corrosion & rancidity.', energizer:'Document 5 home chemical changes with word + balanced equations + photo journal.', file:null, createdBy:'system', createdAt:Date.now() }
+    ];
+
+    // ==================== HELPERS ====================
+    function uid() { return 'id_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+    function toast(msg, type='info') {
+      const el = document.getElementById('toast');
+      el.className = 'fixed bottom-6 right-6 z-[100] px-4 py-3 rounded-xl shadow-lg text-white text-sm font-medium max-w-sm ' +
+        (type==='success'?'bg-emerald-600':type==='error'?'bg-red-600':'bg-slate-800');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(()=>el.classList.add('hidden'), 2800);
+    }
+    function roleLabel(r) {
+      if(r==='developer'||r==='admin') return 'Main Admin';
+      if(r==='principal') return 'Principal';
+      if(r==='teacher') return 'Teacher';
+      return 'Student';
+    }
+    function roleBadgeClass(r) {
+      if(r==='developer'||r==='admin') return 'bg-sci-100 text-sci-800 dark:bg-sci-900/50 dark:text-sci-300';
+      if(r==='principal') return 'bg-violet-100 text-violet-800';
+      if(r==='teacher') return 'bg-amber-100 text-amber-800';
+      return 'bg-emerald-100 text-emerald-800';
+    }
+    function isStudent(){ return currentUser && currentUser.role==='student'; }
+    function isTeacher(){ return currentUser && currentUser.role==='teacher'; }
+    function isPrincipal(){ return currentUser && currentUser.role==='principal'; }
+    function isDeveloper(){ return currentUser && (currentUser.role==='developer'||currentUser.role==='admin'); }
+    function isLeadership(){ return isPrincipal()||isDeveloper(); }
+    function canManageUsers(){ return isLeadership(); }
+    function canDevelopFeatures(){ return isDeveloper(); }
+
+    function getUsers(){ try{ return JSON.parse(store.get(STORAGE_KEYS.users)||'[]'); }catch(e){ return []; } }
+    function saveUsers(u){ store.set(STORAGE_KEYS.users, JSON.stringify(u)); }
+    function saveLessons(){ store.set(STORAGE_KEYS.lessons, JSON.stringify(lessons)); }
+    function saveModules(){ store.set(STORAGE_KEYS.modules, JSON.stringify(moduleEntries)); }
+    function saveWorksheets(){ store.set(STORAGE_KEYS.worksheets, JSON.stringify(worksheets)); }
+    function saveWsSubmissions(){ store.set(STORAGE_KEYS.wsSubmissions, JSON.stringify(wsSubmissions)); }
+    function saveProjects(){ store.set(STORAGE_KEYS.projects, JSON.stringify(studentProjects)); }
+    function saveProgress(){ store.set(STORAGE_KEYS.progress, JSON.stringify(progress)); }
+    function saveSiteConfig(){ store.set(STORAGE_KEYS.siteConfig, JSON.stringify(siteConfig)); }
+    function saveCustomFeatures(){ store.set(STORAGE_KEYS.customFeatures, JSON.stringify(customFeatures)); }
+    function saveCustomEntries(){ store.set(STORAGE_KEYS.customEntries, JSON.stringify(customEntries)); }
+    function saveSharedFiles(){ store.set(STORAGE_KEYS.sharedFiles, JSON.stringify(sharedFiles)); }
+    function logActivity(action, detail='') {
+      activityLog.unshift({ userId:currentUser?.id, userName:currentUser?.name, role:currentUser?.role, action, detail, at:Date.now() });
+      activityLog = activityLog.slice(0,80);
+      store.set(STORAGE_KEYS.activityLog, JSON.stringify(activityLog));
+    }
+    function getUserProgress(){ return progress[currentUser?.id]||{}; }
+    function canAccessSharedFile(f) {
+      if(!currentUser) return false;
+      if(f.access==='all') return true;
+      if(f.access==='admin') return isDeveloper();
+      if(f.access==='staff') return isTeacher()||isLeadership();
+      if(f.access==='users') return (f.allowedUsers||[]).includes(currentUser.id)||f.uploadedBy===currentUser.id;
+      return true;
+    }
+
+    // ==================== LOAD ====================
+    function loadData() {
+      try {
+        lessons = JSON.parse(store.get(STORAGE_KEYS.lessons)||'null') || [...DEMO_LESSONS];
+        moduleEntries = JSON.parse(store.get(STORAGE_KEYS.modules)||'null') || [...DEMO_MODULES];
+        worksheets = JSON.parse(store.get(STORAGE_KEYS.worksheets)||'null') || [...DEMO_WORKSHEETS];
+        progress = JSON.parse(store.get(STORAGE_KEYS.progress)||'{}');
+        wsSubmissions = JSON.parse(store.get(STORAGE_KEYS.wsSubmissions)||'{}');
+        studentProjects = JSON.parse(store.get(STORAGE_KEYS.projects)||'[]');
+        siteConfig = JSON.parse(store.get(STORAGE_KEYS.siteConfig)||'null') || {...DEFAULT_SITE_CONFIG};
+        customFeatures = JSON.parse(store.get(STORAGE_KEYS.customFeatures)||'[]');
+        customEntries = JSON.parse(store.get(STORAGE_KEYS.customEntries)||'[]');
+        sharedFiles = JSON.parse(store.get(STORAGE_KEYS.sharedFiles)||'[]');
+        activityLog = JSON.parse(store.get(STORAGE_KEYS.activityLog)||'[]');
+        const cu = store.get(STORAGE_KEYS.currentUser);
+        if(cu) currentUser = JSON.parse(cu);
+      } catch(e){ console.warn(e); }
+    }
+
+    // ==================== AUTH ====================
+    document.getElementById('tabLogin').onclick = () => {
+      document.getElementById('tabLogin').className = 'flex-1 py-2.5 rounded-lg font-semibold text-sm bg-white dark:bg-slate-700 shadow text-sci-600';
+      document.getElementById('tabRegister').className = 'flex-1 py-2.5 rounded-lg font-medium text-sm text-slate-500';
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('registerForm').classList.add('hidden');
+    };
+    document.getElementById('tabRegister').onclick = () => {
+      document.getElementById('tabRegister').className = 'flex-1 py-2.5 rounded-lg font-semibold text-sm bg-white dark:bg-slate-700 shadow text-sci-600';
+      document.getElementById('tabLogin').className = 'flex-1 py-2.5 rounded-lg font-medium text-sm text-slate-500';
+      document.getElementById('registerForm').classList.remove('hidden');
+      document.getElementById('loginForm').classList.add('hidden');
+    };
+
+    document.getElementById('loginForm').onsubmit = (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPassword').value;
+      const users = getUsers();
+      const u = users.find(x => x.email===email && x.password===pass);
+      if(!u){ toast('Invalid email or password','error'); return; }
+      if(u.status==='pending'){ toast('Account awaiting admin approval','error'); return; }
+      if(u.status==='rejected'){ toast('Access request was rejected','error'); return; }
+      currentUser = u;
+      store.set(STORAGE_KEYS.currentUser, JSON.stringify(u));
+      showApp();
+      toast('Welcome back, '+u.name.split(' ')[0]+'!','success');
+    };
+
+    document.getElementById('registerForm').onsubmit = (e) => {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('regPassword').value;
+      const role = document.getElementById('regRole').value;
+      const users = getUsers();
+      if(users.find(u=>u.email===email)){ toast('Email already registered','error'); return; }
+      let status = 'pending';
+      let finalRole = role;
+      if(role==='developer'||role==='admin'){
+        const devCount = users.filter(u=>u.role==='developer'||u.role==='admin').length;
+        if(devCount===0){ status='approved'; finalRole='developer'; }
+        else if(devCount>=MAX_DEVELOPERS){ toast('Max Main Admins reached','error'); return; }
+      }
+      if(users.length===0){ status='approved'; finalRole = (role==='developer'||role==='admin')?'developer':role; }
+      const user = { id:uid(), name, email, password:pass, role:finalRole, status, createdAt:Date.now() };
+      users.push(user);
+      saveUsers(users);
+      if(status==='approved'){
+        currentUser = user;
+        store.set(STORAGE_KEYS.currentUser, JSON.stringify(user));
+        showApp();
+        toast('Welcome to ThinkForge!','success');
+      } else {
+        toast('Request submitted. Wait for admin approval.','success');
+        document.getElementById('tabLogin').click();
+      }
+    };
+
+    function doLogout() {
+      currentUser = null;
+      store.remove(STORAGE_KEYS.currentUser);
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+    document.getElementById('logoutBtn').onclick = doLogout;
+    document.getElementById('profileLogoutBtn')?.addEventListener('click', doLogout);
+
+    // ==================== NAV & SHELL ====================
+    const PAGE_TITLES = {
+      dashboard:['Dashboard','Your mission control'],
+      courses:['Courses','Science & Maths pathways'],
+      modules:['STEM Modules','Hands-on topics & prototypes'],
+      worksheets:['Worksheets','Interactive activities'],
+      library:['Library','Lessons & Project Energizers'],
+      aistudio:['AI Studio','Generate teaching tools'],
+      myproject:['My Project','Your builds & journals'],
+      challenges:['Challenges','Weekly STEM quests'],
+      files:['Shared Files','Materials for everyone'],
+      progress:['Progress','Lessons & completion'],
+      assessment:['Assessment','Scores & results'],
+      certification:['Badges','Your achievements'],
+      profile:['Profile','Account settings'],
+      teacher:['Teacher Panel','Content & lessons'],
+      admin:['Admin Panel','Users & site control'],
+      custom:['Custom','Feature content']
+    };
+
+    function navigate(page) {
+      document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+      const el = document.getElementById('page-'+page);
+      if(el) el.classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll(`[data-page="${page}"]`).forEach(b=>b.classList.add('active'));
+      const t = PAGE_TITLES[page]||[page,''];
+      document.getElementById('pageTitle').textContent = t[0];
+      document.getElementById('pageSubtitle').textContent = t[1];
+      closeSidebar();
+      document.getElementById('userDropdown')?.classList.add('hidden');
+
+      if(page==='dashboard') renderRoleDashboard();
+      if(page==='courses') renderCourses();
+      if(page==='library') renderLibrary();
+      if(page==='modules') renderModules();
+      if(page==='worksheets') renderWorksheets();
+      if(page==='aistudio') renderAiStudio();
+      if(page==='myproject') renderMyProject();
+      if(page==='challenges') renderChallenges();
+      if(page==='assessment') renderAssessment();
+      if(page==='certification') renderCertification();
+      if(page==='progress') renderProgress();
+      if(page==='profile') renderProfile();
+      if(page==='teacher') renderTeacherPanel();
+      if(page==='files') renderSharedFiles();
+      if(page==='admin') renderAdminPanel();
+      if(page==='custom') renderCustomPage();
+    }
+
+    document.querySelectorAll('[data-page]').forEach(btn=>{
+      btn.addEventListener('click', ()=>navigate(btn.dataset.page));
+    });
+
+    function openSidebar(){ document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
+    function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+    window.openSidebar = openSidebar; window.closeSidebar = closeSidebar;
+
+    document.getElementById('collapseSidebar')?.addEventListener('click', ()=>{
+      const s = document.getElementById('sidebar');
+      s.classList.toggle('collapsed');
+      const icon = document.querySelector('#collapseSidebar i');
+      if(icon) icon.className = s.classList.contains('collapsed')?'fas fa-angles-right text-xs':'fas fa-angles-left text-xs';
+    });
+
+    document.getElementById('userMenuBtn').onclick = (e)=>{ e.stopPropagation(); document.getElementById('userDropdown').classList.toggle('hidden'); };
+    document.addEventListener('click', ()=>document.getElementById('userDropdown')?.classList.add('hidden'));
+
+    document.getElementById('themeToggle').onclick = ()=>{
+      document.documentElement.classList.toggle('dark');
+      store.set('tf_theme', document.documentElement.classList.contains('dark')?'dark':'light');
+    };
+    if(store.get('tf_theme')==='dark') document.documentElement.classList.add('dark');
+
+    function showApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      const first = currentUser.name.split(' ')[0];
+      document.getElementById('userNameDisplay').textContent = first;
+      document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+      document.getElementById('userDropdownName').textContent = currentUser.name;
+      document.getElementById('userRoleDisplay').textContent = roleLabel(currentUser.role);
+      document.getElementById('userDropdownEmail').textContent = currentUser.email;
+      document.getElementById('sideAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+      document.getElementById('sideName').textContent = first;
+      document.getElementById('sideRole').textContent = roleLabel(currentUser.role);
+
+      const staff = isTeacher()||isLeadership();
+      document.getElementById('staffNavSection').classList.toggle('hidden', !staff);
+      document.getElementById('teacherNav').classList.toggle('hidden', !(isTeacher()||isLeadership()));
+      document.getElementById('adminNav').classList.toggle('hidden', !isLeadership());
+
+      renderCustomNav();
+      applyFeatureVisibility();
+      navigate('dashboard');
+    }
+
+    function applyFeatureVisibility() {
+      const f = siteConfig.features||{};
+      // Soft: still show nav; could hide pages if needed
+    }
+
+    function renderCustomNav() {
+      const box = document.getElementById('customNavDesktop');
+      if(!box||!currentUser) return;
+      const r = currentUser.role==='admin'?'developer':currentUser.role;
+      const list = (customFeatures||[]).filter(f=>{
+        const t = f.targets||['student','teacher','principal','developer'];
+        return t.includes(r);
+      });
+      box.innerHTML = list.map(f=>`
+        <button data-page="custom" onclick="currentCustomFeatureId='${f.id}';navigate('custom')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+          <i class="fas ${f.icon||'fa-cubes'} w-5 text-center text-indigo-400"></i><span class="nav-label">${f.name}</span>
+        </button>`).join('');
+    }
+
+    // ==================== DASHBOARDS ====================
+    function renderRoleDashboard() {
+      const box = document.getElementById('roleDashboard');
+      if(!box||!currentUser) return;
+      const anns = siteConfig.announcements||[];
+      document.getElementById('dashAnnouncements').innerHTML = anns.map(a=>`
+        <div class="p-4 rounded-2xl bg-gradient-to-r from-sci-600 to-indigo-600 text-white shadow-lg">
+          <p class="font-bold">${a.title}</p>
+          <p class="text-sm opacity-90 mt-1">${a.body||''}</p>
+          ${a.link?`<button data-page="${a.link}" class="nav-btn mt-2 text-xs px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30">Open →</button>`:''}
+        </div>`).join('');
+      document.getElementById('dashAnnouncements').querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>navigate(b.dataset.page));
+
+      const userProg = getUserProgress();
+      const completed = Object.values(userProg).filter(Boolean).length;
+      const total = lessons.length||1;
+      const pct = Math.round((completed/total)*100);
+      const mySubs = Object.keys(wsSubmissions[currentUser.id]||{}).length;
+      const projCount = studentProjects.filter(p=>p.userId===currentUser.id).length;
+
+      if(isStudent()) {
+        box.innerHTML = `
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+            <div class="bg-gradient-to-br from-sci-500 to-sci-700 text-white rounded-2xl p-4 shadow"><p class="text-3xl font-bold">${completed}</p><p class="text-sm opacity-90">Lessons</p></div>
+            <div class="bg-gradient-to-br from-orange-400 to-orange-600 text-white rounded-2xl p-4 shadow"><p class="text-3xl font-bold">${mySubs}</p><p class="text-sm opacity-90">Worksheets</p></div>
+            <div class="bg-gradient-to-br from-amber-400 to-amber-600 text-white rounded-2xl p-4 shadow"><p class="text-3xl font-bold">${projCount}</p><p class="text-sm opacity-90">Projects</p></div>
+            <div class="bg-gradient-to-br from-emerald-400 to-emerald-600 text-white rounded-2xl p-4 shadow"><p class="text-3xl font-bold">${pct}%</p><p class="text-sm opacity-90">Progress</p></div>
+          </div>
+          <h3 class="font-bold text-lg mb-3">Play & Learn</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+            <button data-page="worksheets" class="nav-btn text-left rounded-2xl p-5 bg-lime-100 dark:bg-lime-900/30 card-hover border border-lime-200 dark:border-lime-800"><div class="text-3xl mb-2">🧩</div><h4 class="font-bold">Worksheets Arena</h4><p class="text-sm text-slate-600 dark:text-slate-300">Master the Word, Quiz Time & more</p></button>
+            <button data-page="challenges" class="nav-btn text-left rounded-2xl p-5 bg-yellow-100 dark:bg-yellow-900/30 card-hover"><div class="text-3xl mb-2">🏆</div><h4 class="font-bold">STEM Challenges</h4><p class="text-sm text-slate-600">Weekly quests · earn badges</p></button>
+            <button data-page="modules" class="nav-btn text-left rounded-2xl p-5 bg-indigo-100 dark:bg-indigo-900/30 card-hover"><div class="text-3xl mb-2">🔬</div><h4 class="font-bold">STEM Modules</h4><p class="text-sm text-slate-600">Hands-on topics & prototypes</p></button>
+            <button data-page="courses" class="nav-btn text-left rounded-2xl p-5 bg-sky-100 dark:bg-sky-900/30 card-hover"><div class="text-3xl mb-2">📘</div><h4 class="font-bold">Courses</h4><p class="text-sm text-slate-600">Science & Maths by class</p></button>
+            <button data-page="myproject" class="nav-btn text-left rounded-2xl p-5 bg-rose-100 dark:bg-rose-900/30 card-hover"><div class="text-3xl mb-2">🛠️</div><h4 class="font-bold">My Project Lab</h4><p class="text-sm text-slate-600">Builds & energizers</p></button>
+            <button data-page="certification" class="nav-btn text-left rounded-2xl p-5 bg-emerald-100 dark:bg-emerald-900/30 card-hover"><div class="text-3xl mb-2">🎖️</div><h4 class="font-bold">My Badges</h4><p class="text-sm text-slate-600">Unlock achievements</p></button>
+          </div>
+          <div class="bg-gradient-to-br from-sci-700 to-indigo-800 text-white rounded-2xl p-6">
+            <h4 class="font-bold text-lg mb-2">Explorer tip</h4>
+            <p class="text-sm opacity-90 mb-3">Complete worksheets and Project Energizers to unlock badges. Your teachers can see your progress.</p>
+            <button data-page="challenges" class="nav-btn px-4 py-2 bg-white/20 hover:bg-white/30 rounded-xl text-sm font-medium">Start a challenge →</button>
+          </div>`;
+      } else if(isTeacher()) {
+        const students = getUsers().filter(u=>u.role==='student').length;
+        box.innerHTML = `
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800"><p class="text-2xl font-bold">${lessons.length}</p><p class="text-sm text-slate-500">Lessons</p></div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border"><p class="text-2xl font-bold">${students}</p><p class="text-sm text-slate-500">Students</p></div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border"><p class="text-2xl font-bold">${worksheets.length}</p><p class="text-sm text-slate-500">Worksheets</p></div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border"><p class="text-2xl font-bold">${sharedFiles.length}</p><p class="text-sm text-slate-500">Files</p></div>
+          </div>
+          <h3 class="font-bold text-lg mb-3">Teacher tools</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <button data-page="teacher" class="nav-btn text-left rounded-2xl p-5 bg-amber-50 dark:bg-amber-900/20 border card-hover"><i class="fas fa-chalkboard-teacher text-2xl text-amber-600 mb-2"></i><h4 class="font-bold">Lessons & documents</h4><p class="text-sm text-slate-500">Create & publish</p></button>
+            <button data-page="worksheets" class="nav-btn text-left rounded-2xl p-5 bg-orange-50 dark:bg-orange-900/20 border card-hover"><i class="fas fa-puzzle-piece text-2xl text-orange-600 mb-2"></i><h4 class="font-bold">Worksheets</h4><p class="text-sm text-slate-500">Quizzes & activities</p></button>
+            <button data-page="aistudio" class="nav-btn text-left rounded-2xl p-5 bg-purple-50 dark:bg-purple-900/20 border card-hover"><i class="fas fa-robot text-2xl text-purple-600 mb-2"></i><h4 class="font-bold">AI Studio</h4><p class="text-sm text-slate-500">Plans, quizzes, rubrics</p></button>
+            <button data-page="files" class="nav-btn text-left rounded-2xl p-5 bg-sky-50 dark:bg-sky-900/20 border card-hover"><i class="fas fa-folder-open text-2xl text-sky-600 mb-2"></i><h4 class="font-bold">Share materials</h4><p class="text-sm text-slate-500">Upload for students</p></button>
+            <button data-page="modules" class="nav-btn text-left rounded-2xl p-5 bg-indigo-50 dark:bg-indigo-900/20 border card-hover"><i class="fas fa-cubes text-2xl text-indigo-600 mb-2"></i><h4 class="font-bold">STEM Modules</h4><p class="text-sm text-slate-500">Topics & activities</p></button>
+            <button data-page="progress" class="nav-btn text-left rounded-2xl p-5 bg-emerald-50 dark:bg-emerald-900/20 border card-hover"><i class="fas fa-chart-line text-2xl text-emerald-600 mb-2"></i><h4 class="font-bold">Track progress</h4><p class="text-sm text-slate-500">Completion & scores</p></button>
+          </div>`;
+      } else {
+        const users = getUsers();
+        const by = { student:users.filter(u=>u.role==='student').length, teacher:users.filter(u=>u.role==='teacher').length, principal:users.filter(u=>u.role==='principal').length, developer:users.filter(u=>u.role==='developer'||u.role==='admin').length };
+        const recent = (activityLog||[]).slice(0,8);
+        box.innerHTML = `
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border"><p class="text-3xl font-bold text-sci-600">${users.length}</p><p class="text-sm text-slate-500">Users</p></div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border"><p class="text-2xl font-bold">${by.student}</p><p class="text-sm text-slate-500">Students</p></div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border"><p class="text-2xl font-bold">${by.teacher}</p><p class="text-sm text-slate-500">Teachers</p></div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border"><p class="text-2xl font-bold">${by.principal+by.developer}</p><p class="text-sm text-slate-500">Leadership</p></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border">
+              <h3 class="font-bold mb-3"><i class="fas fa-history text-sci-500 mr-1"></i> Recent activity</h3>
+              <div class="max-h-64 overflow-y-auto space-y-2 text-sm">
+                ${recent.length?recent.map(a=>`<div class="py-2 border-b border-slate-100 dark:border-slate-800"><span class="font-medium">${a.userName}</span> · ${a.action}${a.detail?': '+a.detail:''}<span class="text-[11px] text-slate-400 block">${new Date(a.at).toLocaleString()}</span></div>`).join(''):'<p class="text-slate-500">No activity yet</p>'}
+              </div>
+            </div>
+            <div class="space-y-2">
+              <button data-page="admin" class="nav-btn w-full text-left rounded-2xl p-4 bg-sci-50 dark:bg-sci-900/30 border hover:shadow flex items-center gap-3"><i class="fas fa-users-cog text-xl text-sci-600"></i><div><h4 class="font-bold">Admin Panel</h4><p class="text-sm text-slate-500">Users, features, announcements</p></div></button>
+              <button data-page="teacher" class="nav-btn w-full text-left rounded-2xl p-4 bg-amber-50 dark:bg-amber-900/20 border flex items-center gap-3"><i class="fas fa-chalkboard text-xl text-amber-600"></i><div><h4 class="font-bold">Content</h4><p class="text-sm text-slate-500">Lessons & modules</p></div></button>
+              <button data-page="progress" class="nav-btn w-full text-left rounded-2xl p-4 bg-emerald-50 dark:bg-emerald-900/20 border flex items-center gap-3"><i class="fas fa-chart-bar text-xl text-emerald-600"></i><div><h4 class="font-bold">Progress</h4><p class="text-sm text-slate-500">School-wide view</p></div></button>
+            </div>
+          </div>`;
+      }
+      box.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+    }
+
+    // ==================== COURSES / LIBRARY / LESSONS ====================
+    function renderCourses() {
+      const cls = document.getElementById('filterClass').value;
+      const sub = document.getElementById('filterSubject').value;
+      let list = [...lessons];
+      if(cls!=='all') list = list.filter(l=>l.class===cls);
+      if(sub!=='all') list = list.filter(l=>l.subject===sub);
+      const grid = document.getElementById('coursesGrid');
+      grid.innerHTML = list.map(l=>{
+        const done = !!(getUserProgress()[l.id]);
+        return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 card-hover">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-sci-100 text-sci-700 dark:bg-sci-900/50">Class ${l.class}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${l.subject}</span>
+            ${done?'<span class="text-xs text-emerald-600"><i class="fas fa-check-circle"></i></span>':''}
+          </div>
+          <h3 class="font-bold text-lg">${l.title}</h3>
+          <p class="text-xs text-slate-500 mt-1">${l.chapter||''}</p>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 line-clamp-2">${(l.approach||'').slice(0,120)}...</p>
+          <button onclick="openLesson('${l.id}')" class="mt-4 px-4 py-2 bg-sci-600 hover:bg-sci-500 text-white rounded-xl text-sm font-medium">Open →</button>
+        </div>`;
+      }).join('') || '<p class="col-span-full text-center text-slate-500 py-12">No courses match filters.</p>';
+    }
+    document.getElementById('filterClass')?.addEventListener('change', renderCourses);
+    document.getElementById('filterSubject')?.addEventListener('change', renderCourses);
+
+    function renderLibrary() {
+      document.getElementById('libraryListView').classList.remove('hidden');
+      document.getElementById('lessonDetailView').classList.add('hidden');
+      const q = (document.getElementById('searchLibrary')?.value||'').toLowerCase();
+      let list = [...lessons];
+      if(q) list = list.filter(l=>[l.title,l.chapter,l.subject,l.approach,l.content].join(' ').toLowerCase().includes(q));
+      document.getElementById('libraryGrid').innerHTML = list.map(l=>`
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold">${l.title}</h3>
+            <p class="text-xs text-slate-500">Class ${l.class} · ${l.subject} · ${l.chapter||''}</p>
+            <p class="text-sm text-slate-600 mt-1 line-clamp-1">${(l.approach||'').slice(0,100)}</p>
+          </div>
+          <button onclick="openLesson('${l.id}')" class="px-4 py-2 bg-sci-600 text-white rounded-xl text-sm shrink-0">View</button>
+        </div>`).join('') || '<p class="text-slate-500 text-center py-10">No lessons found.</p>';
+    }
+    document.getElementById('searchLibrary')?.addEventListener('input', renderLibrary);
+    document.getElementById('backToLibrary')?.addEventListener('click', ()=>{ document.getElementById('lessonDetailView').classList.add('hidden'); document.getElementById('libraryListView').classList.remove('hidden'); });
+
+    window.openLesson = (id) => {
+      const l = lessons.find(x=>x.id===id);
+      if(!l) return;
+      navigate('library');
+      document.getElementById('libraryListView').classList.add('hidden');
+      document.getElementById('lessonDetailView').classList.remove('hidden');
+      const done = !!(getUserProgress()[id]);
+      document.getElementById('lessonDetailContent').innerHTML = `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="text-xs px-2 py-1 rounded-full bg-sci-100 text-sci-700">Class ${l.class}</span>
+            <span class="text-xs px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800">${l.subject}</span>
+            <span class="text-xs px-2 py-1 rounded-full bg-indigo-100 text-indigo-700">${l.chapter||''}</span>
+          </div>
+          <h2 class="text-2xl font-bold mb-4">${l.title}</h2>
+          <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 mb-4">
+            <h4 class="font-semibold text-sm text-amber-700 dark:text-amber-400 mb-1"><i class="fas fa-star mr-1"></i> Unique Approach</h4>
+            <p class="text-sm whitespace-pre-line">${l.approach}</p>
+          </div>
+          <div class="mb-4">
+            <h4 class="font-semibold mb-2">Core Content</h4>
+            <p class="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line">${l.content}</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 mb-4">
+            <h4 class="font-semibold text-sm text-emerald-700 dark:text-emerald-400 mb-1"><i class="fas fa-rocket mr-1"></i> Project Energizer</h4>
+            <p class="text-sm whitespace-pre-line">${l.energizer}</p>
+          </div>
+          <button onclick="markComplete('${l.id}')" class="px-5 py-2.5 ${done?'bg-emerald-600':'bg-sci-600'} text-white rounded-xl font-medium">
+            ${done?'✓ Completed':'Mark Complete'}
+          </button>
+        </div>`;
+    };
+    window.markComplete = (id) => {
+      if(!progress[currentUser.id]) progress[currentUser.id]={};
+      progress[currentUser.id][id]=true;
+      saveProgress();
+      toast('Lesson marked complete!','success');
+      openLesson(id);
+    };
+
+    // ==================== MODULES (simplified render) ====================
+    function renderModules() {
+      const staffOk = isTeacher()||isLeadership();
+      document.getElementById('btnNewModuleEntry').classList.toggle('hidden', !staffOk);
+      document.querySelectorAll('.module-tab').forEach(btn=>{
+        const active = btn.dataset.module===currentModuleTab;
+        btn.className = 'module-tab px-4 py-2 rounded-xl text-sm font-medium '+(active?'bg-sci-600 text-white':'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700');
+      });
+      const filtered = moduleEntries.filter(e=>e.module===currentModuleTab);
+      const list = document.getElementById('moduleEntriesList');
+      if(!filtered.length){
+        list.innerHTML = `<div class="text-center py-12 text-slate-500"><i class="fas fa-cubes text-4xl mb-3 opacity-40"></i><p>No topics in <strong>${MODULE_NAMES[currentModuleTab]}</strong> yet.</p></div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(e=>{
+        const acts = (e.activities||'').split('\n').filter(Boolean);
+        const protos = (e.prototypes||'').split('\n').filter(Boolean);
+        return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+          <div class="flex justify-between gap-3 mb-3">
+            <div>
+              <span class="text-xs px-2 py-1 rounded-full bg-sci-100 text-sci-700">${MODULE_NAMES[e.module]}</span>
+              <h3 class="font-bold text-xl mt-2">${e.topic}</h3>
+              <p class="text-sm text-slate-500"><i class="fas fa-tag mr-1"></i>${e.theme}</p>
+            </div>
+            ${staffOk?`<div class="flex gap-1"><button onclick="editModuleEntry('${e.id}')" class="px-2 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800"><i class="fas fa-edit"></i></button>
+              ${e.createdBy!=='system'||isDeveloper()?`<button onclick="deleteModuleEntry('${e.id}')" class="px-2 py-1 text-xs rounded-lg bg-red-50 text-red-600"><i class="fas fa-trash"></i></button>`:''}</div>`:''}
+          </div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4"><h4 class="font-semibold text-sm mb-2"><i class="fas fa-running text-amber-500 mr-1"></i>Activities</h4><ul class="text-sm list-disc list-inside space-y-1">${acts.map(a=>`<li>${a}</li>`).join('')||'<li class="list-none text-slate-400">None</li>'}</ul></div>
+            <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4"><h4 class="font-semibold text-sm mb-2"><i class="fas fa-drafting-compass text-sci-500 mr-1"></i>Prototypes</h4><ul class="text-sm list-disc list-inside space-y-1">${protos.map(p=>`<li>${p}</li>`).join('')||'<li class="list-none text-slate-400">None</li>'}</ul></div>
+          </div>
+          <div class="mt-4 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20"><h4 class="font-semibold text-sm text-emerald-700 dark:text-emerald-400 mb-1">Learning Outcomes</h4><p class="text-sm whitespace-pre-line">${e.outcomes}</p></div>
+          ${e.studyMaterial?`<div class="mt-3 p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20"><h4 class="font-semibold text-sm text-blue-700 mb-1">Study Material</h4><p class="text-sm whitespace-pre-line">${e.studyMaterial}</p></div>`:''}
+        </div>`;
+      }).join('');
+    }
+    document.querySelectorAll('.module-tab').forEach(btn=>btn.addEventListener('click',()=>{ currentModuleTab=btn.dataset.module; renderModules(); }));
+
+    document.getElementById('btnNewModuleEntry').onclick = ()=>{
+      document.getElementById('moduleFormContainer').classList.remove('hidden');
+      document.getElementById('moduleFormContainer').innerHTML = moduleFormHTML();
+      bindModuleForm();
+    };
+    function moduleFormHTML(edit){
+      return `<h3 class="font-bold text-lg mb-4">${edit?'Edit Topic':'Add New Topic'}</h3>
+        <form id="moduleForm" class="space-y-4">
+          <input type="hidden" id="editModuleId" value="${edit?.id||''}" />
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div><label class="block text-sm font-medium mb-1">Module</label>
+              <select id="mModule" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+                ${Object.entries(MODULE_NAMES).map(([k,v])=>`<option value="${k}" ${edit?.module===k?'selected':''}>${v}</option>`).join('')}
+              </select></div>
+            <div><label class="block text-sm font-medium mb-1">Topic</label>
+              <input type="text" id="mTopic" required value="${edit?.topic||''}" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+          </div>
+          <div><label class="block text-sm font-medium mb-1">Theme</label><input type="text" id="mTheme" required value="${edit?.theme||''}" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+          <div><label class="block text-sm font-medium mb-1">Activities (one per line)</label><textarea id="mActivities" rows="4" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">${edit?.activities||''}</textarea></div>
+          <div><label class="block text-sm font-medium mb-1">Prototypes</label><textarea id="mPrototypes" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">${edit?.prototypes||''}</textarea></div>
+          <div><label class="block text-sm font-medium mb-1">Outcomes</label><textarea id="mOutcomes" rows="2" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">${edit?.outcomes||''}</textarea></div>
+          <div><label class="block text-sm font-medium mb-1">Study Material</label><textarea id="mStudyMaterial" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">${edit?.studyMaterial||''}</textarea></div>
+          <div class="flex gap-3"><button type="submit" class="px-5 py-2.5 bg-sci-600 text-white rounded-xl">Save</button>
+            <button type="button" id="cancelModuleForm" class="px-5 py-2.5 bg-slate-200 dark:bg-slate-700 rounded-xl">Cancel</button></div>
+        </form>`;
+    }
+    function bindModuleForm(){
+      document.getElementById('cancelModuleForm').onclick=()=>document.getElementById('moduleFormContainer').classList.add('hidden');
+      document.getElementById('moduleForm').onsubmit=(e)=>{
+        e.preventDefault();
+        const id = document.getElementById('editModuleId').value||uid();
+        const existing = moduleEntries.find(m=>m.id===id);
+        const entry = {
+          id, module:document.getElementById('mModule').value, topic:document.getElementById('mTopic').value.trim(),
+          theme:document.getElementById('mTheme').value.trim(), activities:document.getElementById('mActivities').value.trim(),
+          prototypes:document.getElementById('mPrototypes').value.trim(), outcomes:document.getElementById('mOutcomes').value.trim(),
+          studyMaterial:document.getElementById('mStudyMaterial').value.trim(), notes:'', file:null,
+          createdBy:existing?existing.createdBy:currentUser.id, createdAt:existing?existing.createdAt:Date.now()
+        };
+        if(existing) moduleEntries[moduleEntries.findIndex(m=>m.id===id)]=entry;
+        else moduleEntries.unshift(entry);
+        saveModules(); currentModuleTab=entry.module;
+        document.getElementById('moduleFormContainer').classList.add('hidden');
+        toast(existing?'Updated':'Topic added','success'); renderModules();
+      };
+    }
+    window.editModuleEntry = (id)=>{
+      const e = moduleEntries.find(m=>m.id===id); if(!e) return;
+      document.getElementById('moduleFormContainer').classList.remove('hidden');
+      document.getElementById('moduleFormContainer').innerHTML = moduleFormHTML(e);
+      bindModuleForm();
+    };
+    window.deleteModuleEntry = (id)=>{ if(!confirm('Delete?')) return; moduleEntries=moduleEntries.filter(m=>m.id!==id); saveModules(); toast('Deleted','success'); renderModules(); };
+
+    // ==================== WORKSHEETS ====================
+    function parseWsItems(ws){ return (ws.content||'').split('\n').map(l=>l.trim()).filter(Boolean).map(line=>line.split('|').map(p=>p.trim())); }
+    function renderWorksheets(){
+      const staffOk = isTeacher()||isLeadership();
+      document.getElementById('btnNewWorksheet')?.classList.toggle('hidden', !staffOk);
+      document.getElementById('worksheetPlayer')?.classList.add('hidden');
+      document.getElementById('worksheetsGrid')?.classList.remove('hidden');
+      const grid = document.getElementById('worksheetsGrid');
+      if(currentWsTab==='sub'){
+        const my = wsSubmissions[currentUser.id]||{};
+        const ids = Object.keys(my);
+        grid.innerHTML = ids.length?ids.map(id=>{
+          const ws=worksheets.find(w=>w.id===id); const sub=my[id]; if(!ws) return '';
+          const meta=WS_TYPE_META[ws.type]||WS_TYPE_META.custom;
+          return `<div class="rounded-2xl p-5 ${meta.color} border"><div class="text-3xl mb-2"><i class="fas ${meta.icon}"></i></div><h3 class="font-bold">${ws.title}</h3><p class="text-sm mt-1">Score: <strong>${sub.score}/${sub.total}</strong></p>
+            <button onclick="playWorksheet('${ws.id}')" class="mt-3 px-4 py-2 bg-white/80 dark:bg-slate-800 rounded-xl text-sm">Review →</button></div>`;
+        }).join(''):'<p class="col-span-full text-center text-slate-500 py-12">No submissions yet.</p>';
+        return;
+      }
+      grid.innerHTML = worksheets.map(ws=>{
+        const meta=WS_TYPE_META[ws.type]||WS_TYPE_META.custom;
+        const done=!!(wsSubmissions[currentUser.id]?.[ws.id]);
+        return `<div class="rounded-2xl p-5 ${meta.color} border card-hover flex flex-col">
+          <div class="text-4xl mb-3 opacity-90"><i class="fas ${meta.icon}"></i></div>
+          <h3 class="font-bold text-lg ${meta.accent}">${ws.title}</h3>
+          <p class="text-xs text-slate-500 mt-1">${meta.label} · Class ${ws.class==='all'?'All':ws.class}</p>
+          ${done?'<p class="text-xs text-emerald-600 mt-1"><i class="fas fa-check-circle"></i> Submitted</p>':''}
+          <div class="mt-auto pt-4 flex gap-2">
+            <button onclick="playWorksheet('${ws.id}')" class="px-4 py-2 bg-orange-500 text-white rounded-xl text-sm font-medium">Play →</button>
+            ${staffOk?`<button onclick="editWorksheet('${ws.id}')" class="px-3 py-2 bg-white/70 dark:bg-slate-800 rounded-xl text-sm"><i class="fas fa-edit"></i></button>`:''}
+          </div></div>`;
+      }).join('')||'<p class="col-span-full text-slate-500 text-center py-12">No worksheets yet.</p>';
+    }
+    document.getElementById('wsTabNew')?.addEventListener('click',()=>{ currentWsTab='new'; renderWorksheets(); });
+    document.getElementById('wsTabSub')?.addEventListener('click',()=>{ currentWsTab='sub'; renderWorksheets(); });
+
+    document.getElementById('btnNewWorksheet')?.addEventListener('click',()=>{
+      const box=document.getElementById('worksheetFormContainer');
+      box.classList.remove('hidden');
+      box.innerHTML=`<h3 class="font-bold text-lg mb-4">Create Worksheet</h3>
+        <form id="worksheetForm" class="space-y-4">
+          <input type="hidden" id="editWsId" />
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div><label class="block text-sm font-medium mb-1">Type</label>
+              <select id="wsType" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+                ${Object.entries(WS_TYPE_META).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}
+              </select></div>
+            <div><label class="block text-sm font-medium mb-1">Class</label>
+              <select id="wsClass" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+                <option value="all">All</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
+              </select></div>
+            <div><label class="block text-sm font-medium mb-1">Subject</label>
+              <select id="wsSubject" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+                <option>Science</option><option>Maths</option><option>STEM</option>
+              </select></div>
+          </div>
+          <div><label class="block text-sm font-medium mb-1">Title</label><input id="wsTitle" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+          <div><label class="block text-sm font-medium mb-1">Instructions</label><textarea id="wsInstructions" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea></div>
+          <div><label class="block text-sm font-medium mb-1">Content (one per line; format by type)</label>
+            <textarea id="wsContent" rows="5" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-sm" placeholder="Quiz: Q | A | B | C | D | correctLetter&#10;Match: Term | Definition"></textarea></div>
+          <div class="flex gap-3"><button type="submit" class="px-5 py-2.5 bg-orange-500 text-white rounded-xl">Save</button>
+            <button type="button" id="cancelWsForm" class="px-5 py-2.5 bg-slate-200 dark:bg-slate-700 rounded-xl">Cancel</button></div>
+        </form>`;
+      document.getElementById('cancelWsForm').onclick=()=>box.classList.add('hidden');
+      document.getElementById('worksheetForm').onsubmit=(e)=>{
+        e.preventDefault();
+        const id=document.getElementById('editWsId').value||uid();
+        const existing=worksheets.find(w=>w.id===id);
+        const entry={ id, type:document.getElementById('wsType').value, title:document.getElementById('wsTitle').value.trim(),
+          class:document.getElementById('wsClass').value, subject:document.getElementById('wsSubject').value,
+          instructions:document.getElementById('wsInstructions').value.trim(), content:document.getElementById('wsContent').value.trim(),
+          createdBy:existing?existing.createdBy:currentUser.id, createdAt:existing?existing.createdAt:Date.now() };
+        if(existing) worksheets[worksheets.findIndex(w=>w.id===id)]=entry; else worksheets.unshift(entry);
+        saveWorksheets(); box.classList.add('hidden'); toast('Saved','success'); renderWorksheets();
+      };
+    });
+    window.editWorksheet = (id)=>{
+      const ws=worksheets.find(w=>w.id===id); if(!ws) return;
+      document.getElementById('btnNewWorksheet').click();
+      setTimeout(()=>{
+        document.getElementById('editWsId').value=ws.id;
+        document.getElementById('wsType').value=ws.type;
+        document.getElementById('wsTitle').value=ws.title;
+        document.getElementById('wsClass').value=ws.class||'all';
+        document.getElementById('wsSubject').value=ws.subject||'Science';
+        document.getElementById('wsInstructions').value=ws.instructions||'';
+        document.getElementById('wsContent').value=ws.content||'';
+      },50);
+    };
+    window.playWorksheet = (id)=>{
+      const ws=worksheets.find(w=>w.id===id); if(!ws) return;
+      document.getElementById('worksheetsGrid').classList.add('hidden');
+      document.getElementById('worksheetPlayer').classList.remove('hidden');
+      const items=parseWsItems(ws); const meta=WS_TYPE_META[ws.type]||WS_TYPE_META.custom;
+      let body='';
+      if(ws.type==='quiz-time'){
+        body=items.map((p,i)=>{
+          const [q,a,b,c,d]=p;
+          return `<div class="mb-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50"><p class="font-medium mb-2">${i+1}. ${q}</p>
+            ${[['A',a],['B',b],['C',c],['D',d]].filter(x=>x[1]).map(([L,t])=>`<label class="flex items-center gap-2 mb-1 cursor-pointer"><input type="radio" name="q${i}" value="${L}" class="ws-ans" /> <span>${L}. ${t}</span></label>`).join('')}</div>`;
+        }).join('');
+      } else if(ws.type==='master-word'||ws.type==='hidden-word'){
+        body=items.map((p,i)=>{
+          const word=p[0], hint=p[1]||(ws.type==='hidden-word'?'Unscramble: '+word.split('').sort(()=>Math.random()-0.5).join(''):'Enter term');
+          return `<div class="mb-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50"><p class="text-sm text-slate-500 mb-1">${hint}</p>
+            <input type="text" data-ans="${word}" class="ws-ans w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>`;
+        }).join('');
+      } else {
+        body=items.map((p,i)=>{
+          const left=p[0], right=p[1]||'';
+          return `<div class="mb-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50"><p class="font-medium mb-1">${left}</p>
+            <input type="text" data-ans="${right}" class="ws-ans w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" placeholder="Answer" /></div>`;
+        }).join('');
+      }
+      document.getElementById('worksheetPlayerContent').innerHTML=`
+        <div class="flex items-center gap-3 mb-4"><div class="w-12 h-12 rounded-xl ${meta.color} flex items-center justify-center text-xl"><i class="fas ${meta.icon}"></i></div>
+          <div><h2 class="font-bold text-xl">${ws.title}</h2><p class="text-sm text-slate-500">${meta.label}</p></div></div>
+        ${ws.instructions?`<p class="mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-sm">${ws.instructions}</p>`:''}
+        <div id="wsPlayBody">${body}</div>
+        <button onclick="submitWorksheet('${ws.id}')" class="mt-6 px-5 py-2.5 bg-orange-500 text-white font-medium rounded-xl"><i class="fas fa-paper-plane mr-1"></i> Submit</button>
+        <div id="wsResultBox" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20"></div>`;
+    };
+    document.getElementById('backToWsGrid')?.addEventListener('click',()=>{ document.getElementById('worksheetPlayer').classList.add('hidden'); document.getElementById('worksheetsGrid').classList.remove('hidden'); renderWorksheets(); });
+    window.submitWorksheet = (id)=>{
+      const ws=worksheets.find(w=>w.id===id); if(!ws) return;
+      const items=parseWsItems(ws); let score=0, total=items.length||1;
+      const ansEls=document.querySelectorAll('#wsPlayBody .ws-ans');
+      if(ws.type==='quiz-time'){
+        items.forEach((p,i)=>{ const correct=(p[5]||p[p.length-1]||'').toUpperCase(); const chosen=document.querySelector(`input[name="q${i}"]:checked`); if(chosen&&chosen.value.toUpperCase()===correct) score++; });
+      } else {
+        ansEls.forEach(el=>{ const expected=(el.dataset.ans||'').trim().toLowerCase(); const given=(el.value||'').trim().toLowerCase(); if(expected&&given&&(given===expected||given.includes(expected)||expected.includes(given))) score++; });
+        total=ansEls.length||1;
+      }
+      if(!wsSubmissions[currentUser.id]) wsSubmissions[currentUser.id]={};
+      wsSubmissions[currentUser.id][id]={ score, total, at:Date.now() };
+      saveWsSubmissions();
+      const box=document.getElementById('wsResultBox');
+      if(box){ box.classList.remove('hidden'); box.innerHTML=`<p class="font-bold text-emerald-700">Submitted! Score: ${score} / ${total}</p>`; }
+      toast(`Submitted! ${score}/${total}`,'success');
+    };
+
+    // ==================== PROJECT / CHALLENGES / ASSESSMENT / BADGES / PROGRESS ====================
+    function renderMyProject(){
+      const mine=studentProjects.filter(p=>p.userId===currentUser.id);
+      document.getElementById('projectList').innerHTML=mine.length?mine.map(p=>`
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+          <h3 class="font-bold">${p.title}</h3><p class="text-sm text-slate-600 mt-1 whitespace-pre-line">${p.desc}</p>
+          <p class="text-xs text-slate-400 mt-2">${new Date(p.at).toLocaleString()}</p></div>`).join(''):'<p class="text-slate-500">No project entries yet.</p>';
+    }
+    document.getElementById('btnNewProject')?.addEventListener('click',()=>document.getElementById('projectFormBox')?.classList.remove('hidden'));
+    document.getElementById('cancelProjBtn')?.addEventListener('click',()=>document.getElementById('projectFormBox')?.classList.add('hidden'));
+    document.getElementById('saveProjBtn')?.addEventListener('click',()=>{
+      const title=document.getElementById('projTitle')?.value.trim(); const desc=document.getElementById('projDesc')?.value.trim();
+      if(!title){ toast('Title required','error'); return; }
+      studentProjects.unshift({ id:uid(), userId:currentUser.id, title, desc, at:Date.now() });
+      saveProjects(); document.getElementById('projTitle').value=''; document.getElementById('projDesc').value='';
+      document.getElementById('projectFormBox')?.classList.add('hidden'); toast('Saved!','success'); renderMyProject();
+    });
+
+    function renderChallenges(){
+      const challenges=[
+        { title:'Bridge Challenge Week', desc:'Strongest spaghetti or paper bridge. Photo + load test.', badge:'Engineer' },
+        { title:'Kitchen Chemistry', desc:'3 household experiments + results.', badge:'Chemist' },
+        { title:'Data Detective', desc:'Survey 15 classmates, graph, 3 insights.', badge:'Analyst' },
+        { title:'Waste to Wonder', desc:'Scrap materials → one useful product.', badge:'Innovator' }
+      ];
+      document.getElementById('challengesList').innerHTML=challenges.map(c=>`
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div><h3 class="font-bold text-lg">${c.title}</h3><p class="text-sm text-slate-500 mt-1">${c.desc}</p>
+            <span class="inline-block mt-2 text-xs px-2 py-1 rounded-full bg-yellow-100 text-yellow-800">Badge: ${c.badge}</span></div>
+          <button onclick="toast('Log it in My Project when done!','info')" class="px-4 py-2 bg-yellow-500 text-white rounded-xl text-sm shrink-0">Take Challenge</button>
+        </div>`).join('');
+    }
+
+    function renderAssessment(){
+      const mySubs=wsSubmissions[currentUser.id]||{};
+      const lessonDone=Object.keys(getUserProgress()).filter(k=>getUserProgress()[k]).length;
+      let html=`<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border mb-4"><h3 class="font-bold mb-2">Overview</h3>
+        <p>Lessons completed: <strong>${lessonDone} / ${lessons.length}</strong></p>
+        <p>Worksheets submitted: <strong>${Object.keys(mySubs).length}</strong></p></div>`;
+      if(Object.keys(mySubs).length){
+        html+='<h3 class="font-bold mb-2">Worksheet Scores</h3><div class="space-y-2">';
+        Object.entries(mySubs).forEach(([id,sub])=>{ const ws=worksheets.find(w=>w.id===id);
+          html+=`<div class="flex justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50"><span>${ws?ws.title:id}</span><span class="font-bold text-sci-600">${sub.score}/${sub.total}</span></div>`; });
+        html+='</div>';
+      } else html+='<p class="text-slate-500">Complete worksheets to see scores.</p>';
+      document.getElementById('assessmentContent').innerHTML=html;
+    }
+
+    function renderCertification(){
+      const mySubs=Object.keys(wsSubmissions[currentUser.id]||{}).length;
+      const lessonDone=Object.keys(getUserProgress()).filter(k=>getUserProgress()[k]).length;
+      const projCount=studentProjects.filter(p=>p.userId===currentUser.id).length;
+      const badges=[
+        { name:'First Steps', desc:'Complete 1 lesson', earned:lessonDone>=1, icon:'fa-shoe-prints' },
+        { name:'Lesson Explorer', desc:'Complete 5 lessons', earned:lessonDone>=5, icon:'fa-compass' },
+        { name:'Worksheet Rookie', desc:'Submit 1 worksheet', earned:mySubs>=1, icon:'fa-puzzle-piece' },
+        { name:'Quiz Master', desc:'Submit 3 worksheets', earned:mySubs>=3, icon:'fa-crown' },
+        { name:'Builder', desc:'Add 1 project', earned:projCount>=1, icon:'fa-hammer' },
+        { name:'STEM Champion', desc:'10 lessons + 5 worksheets', earned:lessonDone>=10&&mySubs>=5, icon:'fa-medal' }
+      ];
+      document.getElementById('certificationContent').innerHTML=badges.map(b=>`
+        <div class="rounded-2xl p-5 border ${b.earned?'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200':'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 opacity-60'}">
+          <div class="text-3xl mb-2 ${b.earned?'text-emerald-600':'text-slate-400'}"><i class="fas ${b.icon}"></i></div>
+          <h3 class="font-bold">${b.name}</h3><p class="text-sm text-slate-500">${b.desc}</p>
+          <p class="text-xs mt-2 font-medium ${b.earned?'text-emerald-600':'text-slate-400'}">${b.earned?'✓ Earned':'Locked'}</p>
+        </div>`).join('');
+    }
+
+    function renderProgress(){
+      const userProg=getUserProgress();
+      const completed=Object.keys(userProg).filter(k=>userProg[k]);
+      document.getElementById('progressContent').innerHTML=`
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+          <h3 class="font-bold mb-4">Completed lessons (${completed.length}/${lessons.length})</h3>
+          <div class="space-y-2">${completed.length?completed.map(id=>{ const l=lessons.find(x=>x.id===id);
+            return `<div class="flex items-center gap-2 p-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/20"><i class="fas fa-check-circle text-emerald-600"></i><span class="text-sm">${l?l.title:id}</span></div>`;
+          }).join(''):'<p class="text-slate-500">None yet — open a lesson and mark complete.</p>'}</div>
+        </div>`;
+    }
+
+    // ==================== AI STUDIO ====================
+    function renderAiStudio(){
+      const studentView=document.getElementById('aiStudentView');
+      const staffView=document.getElementById('aiStaffView');
+      if(isStudent()){ studentView.classList.remove('hidden'); staffView.classList.add('hidden'); document.getElementById('aiStudioSubtitle').textContent='Search lessons · Staff tools locked'; }
+      else { studentView.classList.add('hidden'); staffView.classList.remove('hidden'); document.getElementById('aiStudioSubtitle').textContent='Lesson plans, quizzes, rubrics & more'; }
+    }
+    let currentAiTool=null;
+    window.aiShowTool = (tool)=>{
+      if(isStudent()){ toast('Staff only','error'); return; }
+      currentAiTool=tool;
+      document.getElementById('aiToolPanel').classList.remove('hidden');
+      document.getElementById('aiOutputPanel').classList.add('hidden');
+      const titles={ lesson:'Lesson Plan (5E)', quiz:'Quiz Builder', rubric:'Rubric Builder', organiser:'Graphic Organiser', diff:'Differentiation', exit:'Exit Tickets' };
+      document.getElementById('aiToolTitle').textContent=titles[tool]||'Generator';
+      const extra=document.getElementById('aiExtraFields');
+      if(tool==='quiz') extra.innerHTML='<div><label class="block text-sm font-medium mb-1">Questions</label><select id="aiQCount" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"><option value="5">5</option><option value="8" selected>8</option><option value="10">10</option></select></div>';
+      else if(tool==='rubric') extra.innerHTML='<div><label class="block text-sm font-medium mb-1">Focus</label><input id="aiRubricFocus" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" placeholder="Project Energizer" /></div>';
+      else if(tool==='organiser') extra.innerHTML='<div><label class="block text-sm font-medium mb-1">Type</label><select id="aiOrgType" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"><option value="kwl">KWL</option><option value="venn">Venn</option><option value="concept">Concept Map</option><option value="cause">Cause & Effect</option></select></div>';
+      else extra.innerHTML='';
+    };
+    document.getElementById('aiGenerateBtn')?.addEventListener('click',()=>{
+      const cls=document.getElementById('aiClass')?.value||'8';
+      const sub=document.getElementById('aiSubject')?.value||'Science';
+      const topic=(document.getElementById('aiTopic')?.value||'').trim()||'the selected chapter';
+      let out='';
+      if(currentAiTool==='lesson'){
+        out=`LESSON PLAN – Class ${cls} ${sub} | ${topic}\nAligned to NCERT · Sci-Fi CoE ThinkForge\n\n1. OBJECTIVES\n• Explain key ideas of ${topic}\n• Apply via Project Energizer\n• Connect to local contexts\n\n2. 5E\nEngage: Mystery / demo\nExplore: Hands-on investigation\nExplain: Formal terms + NCERT\nElaborate: Energizer + differentiation\nEvaluate: Exit ticket\n\n3. MATERIALS\nTextbook, local materials\n\n4. ASSESSMENT\nFormative observation + exit ticket`;
+      } else if(currentAiTool==='quiz'){
+        const n=parseInt(document.getElementById('aiQCount')?.value||'8',10);
+        out=`QUIZ – Class ${cls} ${sub} | ${topic}\n\n`;
+        for(let i=1;i<=n;i++){
+          if(i%3===1) out+=`${i}. [MCQ] Which best relates to ${topic}?\n   a) A  b) B  c) C  d) D\n\n`;
+          else if(i%3===2) out+=`${i}. [T/F] A key idea about ${topic} is that… (T/F)\n\n`;
+          else out+=`${i}. [Short] Explain how ${topic} appears in daily life.\n\n`;
+        }
+        out+='Answer key: customise for the chapter.';
+      } else if(currentAiTool==='rubric'){
+        const focus=(document.getElementById('aiRubricFocus')?.value||'').trim()||'Project Energizer';
+        out=`RUBRIC – ${focus}\nTopic: ${topic} | Class ${cls}\n\nCriteria | 4 Excellent | 3 Good | 2 Developing | 1 Beginning\nUnderstanding | Clear, accurate | Mostly accurate | Gaps | Misconceptions\nApplication | Creative, complete | Complete | Incomplete | Minimal\nCommunication | Precise | Clear | Basic | Unclear\nEffort | High | Consistent | Uneven | Limited\n\nTotal: ___ / 16`;
+      } else if(currentAiTool==='organiser'){
+        const typ=document.getElementById('aiOrgType')?.value||'kwl';
+        out=`ORGANISER – ${typ.toUpperCase()}\nTopic: ${topic}\n\n`+(typ==='kwl'?'K – Know\n•\nW – Want\n•\nL – Learned\n•':typ==='venn'?'Two circles: Compare & contrast ideas about '+topic:'Central: '+topic+'\nBranch to 4–6 sub-concepts');
+      } else if(currentAiTool==='diff'){
+        out=`DIFFERENTIATION – Class ${cls} | ${topic}\n\nSUPPORT\n• Sentence stems / partial organiser\n• Pre-teach vocab\n• Pair support\n\nCORE\n• Standard + Energizer\n\nENRICHMENT\n• Local research on ${topic}\n• Design alternate energizer`;
+      } else if(currentAiTool==='exit'){
+        out=`EXIT TICKETS – Class ${cls} | ${topic}\n\nDO-NOW\n1. One thing you know about ${topic}\n2. Predict one learning today\n\nEXIT\n1. Most important idea today?\n2. Real-life / local example\n3. Confidence 1–5`;
+      }
+      document.getElementById('aiOutputText').textContent=out;
+      document.getElementById('aiOutputPanel').classList.remove('hidden');
+      toast('Generated!','success');
+    });
+    document.getElementById('aiStudentSearchBtn')?.addEventListener('click',()=>{
+      const q=(document.getElementById('aiStudentQuery')?.value||'').trim().toLowerCase();
+      const box=document.getElementById('aiStudentResults');
+      if(!q){ box.innerHTML='<p class="text-sm text-slate-500">Type a topic.</p>'; return; }
+      const hits=lessons.filter(l=>[l.title,l.chapter,l.subject,l.approach,l.content].join(' ').toLowerCase().includes(q)).slice(0,10);
+      box.innerHTML=hits.length?hits.map(l=>`
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border"><p class="font-semibold">${l.title}</p>
+          <p class="text-xs text-slate-500">Class ${l.class} · ${l.subject}</p>
+          <button onclick="openLesson('${l.id}')" class="mt-2 text-sm text-purple-600 font-medium">Open →</button></div>`).join(''):`<p class="text-sm text-slate-500">No match for “${q}”.</p>`;
+    });
+
+    // ==================== TEACHER PANEL ====================
+    function renderTeacherPanel(){
+      if(!(isTeacher()||isLeadership())){ toast('Staff only','error'); navigate('dashboard'); return; }
+      document.getElementById('teacherLessonsList').innerHTML=lessons.map(l=>`
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div><h3 class="font-bold">${l.title}</h3><p class="text-xs text-slate-500">Class ${l.class} · ${l.subject} · ${l.chapter||''}</p></div>
+          <div class="flex gap-2">
+            <button onclick="editLesson('${l.id}')" class="px-3 py-1.5 text-sm rounded-lg bg-slate-100 dark:bg-slate-800"><i class="fas fa-edit"></i></button>
+            ${l.createdBy!=='system'||isDeveloper()?`<button onclick="deleteLesson('${l.id}')" class="px-3 py-1.5 text-sm rounded-lg bg-red-50 text-red-600"><i class="fas fa-trash"></i></button>`:''}
+          </div></div>`).join('')||'<p class="text-slate-500">No lessons yet.</p>';
+    }
+    document.getElementById('btnNewLesson')?.addEventListener('click',()=>{
+      const box=document.getElementById('lessonFormContainer');
+      box.classList.remove('hidden');
+      box.innerHTML=`<h3 class="font-bold text-lg mb-4" id="formTitle">Create Lesson</h3>
+        <form id="lessonForm" class="space-y-4">
+          <input type="hidden" id="editLessonId" />
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div><label class="block text-sm font-medium mb-1">Class</label><select id="fClass" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+            <div><label class="block text-sm font-medium mb-1">Subject</label><select id="fSubject" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"><option>Science</option><option>Maths</option></select></div>
+            <div><label class="block text-sm font-medium mb-1">Chapter</label><input id="fChapter" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+          </div>
+          <div><label class="block text-sm font-medium mb-1">Title</label><input id="fTitle" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+          <div><label class="block text-sm font-medium mb-1">Unique Approach</label><textarea id="fApproach" rows="2" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea></div>
+          <div><label class="block text-sm font-medium mb-1">Content</label><textarea id="fContent" rows="4" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea></div>
+          <div><label class="block text-sm font-medium mb-1">Project Energizer</label><textarea id="fEnergizer" rows="3" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea></div>
+          <div class="flex gap-3"><button type="submit" class="px-5 py-2.5 bg-sci-600 text-white rounded-xl">Save</button>
+            <button type="button" id="cancelForm" class="px-5 py-2.5 bg-slate-200 dark:bg-slate-700 rounded-xl">Cancel</button></div>
+        </form>`;
+      document.getElementById('cancelForm').onclick=()=>box.classList.add('hidden');
+      document.getElementById('lessonForm').onsubmit=(e)=>{
+        e.preventDefault();
+        const id=document.getElementById('editLessonId').value||uid();
+        const existing=lessons.find(l=>l.id===id);
+        const lesson={ id, class:document.getElementById('fClass').value, subject:document.getElementById('fSubject').value,
+          chapter:document.getElementById('fChapter').value.trim(), title:document.getElementById('fTitle').value.trim(),
+          approach:document.getElementById('fApproach').value.trim(), content:document.getElementById('fContent').value.trim(),
+          energizer:document.getElementById('fEnergizer').value.trim(), file:null,
+          createdBy:existing?existing.createdBy:currentUser.id, createdAt:existing?existing.createdAt:Date.now() };
+        if(existing) lessons[lessons.findIndex(l=>l.id===id)]=lesson; else lessons.unshift(lesson);
+        saveLessons(); box.classList.add('hidden'); toast('Saved','success'); renderTeacherPanel();
+      };
+    });
+    window.editLesson = (id)=>{
+      const l=lessons.find(x=>x.id===id); if(!l) return;
+      document.getElementById('btnNewLesson').click();
+      setTimeout(()=>{
+        document.getElementById('formTitle').textContent='Edit Lesson';
+        document.getElementById('editLessonId').value=l.id;
+        document.getElementById('fClass').value=l.class;
+        document.getElementById('fSubject').value=l.subject;
+        document.getElementById('fChapter').value=l.chapter||'';
+        document.getElementById('fTitle').value=l.title;
+        document.getElementById('fApproach').value=l.approach||'';
+        document.getElementById('fContent').value=l.content||'';
+        document.getElementById('fEnergizer').value=l.energizer||'';
+      },50);
+    };
+    window.deleteLesson = (id)=>{ if(!confirm('Delete lesson?')) return; lessons=lessons.filter(l=>l.id!==id); saveLessons(); toast('Deleted','success'); renderTeacherPanel(); };
+
+    // ==================== FILES (minimal) ====================
+    function renderSharedFiles(){
+      const visible=sharedFiles.filter(canAccessSharedFile);
+      document.getElementById('sharedFilesList').innerHTML=visible.length?visible.map(f=>`
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border flex justify-between items-center gap-3">
+          <div><p class="font-medium">${f.title}</p><p class="text-xs text-slate-500">${f.file?.name||''} · ${f.uploadedByName||''}</p></div>
+          ${f.file?`<a href="${f.file.data}" download="${f.file.name||'file'}" class="px-3 py-1.5 text-sm rounded-lg bg-sci-600 text-white"><i class="fas fa-download"></i></a>`:''}
+        </div>`).join(''):'<p class="text-center text-slate-500 py-12">No shared files yet.</p>';
+    }
+    document.getElementById('btnUploadSharedFile')?.addEventListener('click',()=>{
+      const box=document.getElementById('sharedFileForm');
+      box.classList.remove('hidden');
+      box.innerHTML=`<h3 class="font-bold">Upload Shared File</h3>
+        <div><label class="block text-sm font-medium mb-1">Title</label><input id="sfTitle" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+        <div><label class="block text-sm font-medium mb-1">File</label><input type="file" id="sfFile" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.txt" class="w-full text-sm" /></div>
+        <div class="flex gap-2"><button id="saveSfBtn" class="px-4 py-2 bg-sci-600 text-white rounded-xl text-sm">Share</button>
+          <button id="cancelSfBtn" class="px-4 py-2 bg-slate-200 dark:bg-slate-700 rounded-xl text-sm">Cancel</button></div>`;
+      document.getElementById('cancelSfBtn').onclick=()=>box.classList.add('hidden');
+      pendingSfFile=null;
+      document.getElementById('sfFile').onchange=(e)=>{
+        const file=e.target.files[0]; if(!file) return;
+        if(file.size>2.5*1024*1024){ toast('Max ~2.5 MB','error'); return; }
+        const reader=new FileReader();
+        reader.onload=ev=>{ pendingSfFile={ name:file.name, type:file.type, data:ev.target.result }; if(!document.getElementById('sfTitle').value) document.getElementById('sfTitle').value=file.name.replace(/\.[^.]+$/,''); };
+        reader.readAsDataURL(file);
+      };
+      document.getElementById('saveSfBtn').onclick=()=>{
+        if(!pendingSfFile){ toast('Choose a file','error'); return; }
+        sharedFiles.unshift({ id:uid(), title:document.getElementById('sfTitle').value.trim()||pendingSfFile.name, file:pendingSfFile, access:'all', allowedUsers:[], uploadedBy:currentUser.id, uploadedByName:currentUser.name, createdAt:Date.now() });
+        saveSharedFiles(); box.classList.add('hidden'); toast('Shared','success'); renderSharedFiles();
+      };
+    });
+
+    // ==================== PROFILE ====================
+    function renderProfile(){
+      if(!currentUser) return;
+      document.getElementById('profileAvatarBig').textContent=currentUser.name.charAt(0).toUpperCase();
+      document.getElementById('profileNameBig').textContent=currentUser.name;
+      document.getElementById('profileRoleBadge').textContent=roleLabel(currentUser.role);
+      document.getElementById('profileName').value=currentUser.name;
+      document.getElementById('profileEmail').value=currentUser.email||'';
+      document.getElementById('profileRole').value=roleLabel(currentUser.role);
+      document.getElementById('profileOldPass').value='';
+      document.getElementById('profileNewPass').value='';
+      document.getElementById('profileNewPass2').value='';
+    }
+    document.getElementById('saveProfileBtn')?.addEventListener('click',()=>{
+      const newName=document.getElementById('profileName').value.trim();
+      if(!newName){ toast('Name required','error'); return; }
+      const users=getUsers(); const idx=users.findIndex(u=>u.id===currentUser.id);
+      if(idx<0) return;
+      users[idx].name=newName;
+      const oldPass=document.getElementById('profileOldPass').value;
+      const newPass=document.getElementById('profileNewPass').value;
+      const newPass2=document.getElementById('profileNewPass2').value;
+      if(newPass||newPass2||oldPass){
+        if(!oldPass||oldPass!==users[idx].password){ toast('Current password incorrect','error'); return; }
+        if(newPass.length<4||newPass!==newPass2){ toast('New password invalid or mismatch','error'); return; }
+        users[idx].password=newPass;
+      }
+      saveUsers(users); currentUser=users[idx]; store.set(STORAGE_KEYS.currentUser, JSON.stringify(currentUser));
+      document.getElementById('userNameDisplay').textContent=currentUser.name.split(' ')[0];
+      document.getElementById('userAvatar').textContent=currentUser.name.charAt(0).toUpperCase();
+      document.getElementById('sideName').textContent=currentUser.name.split(' ')[0];
+      toast('Profile saved','success'); renderProfile();
+    });
+
+    // ==================== ADMIN ====================
+    function renderAdminPanel(){
+      if(!isLeadership()){ toast('Admin only','error'); navigate('dashboard'); return; }
+      const users=getUsers();
+      const admins=users.filter(u=>u.role==='admin'||u.role==='developer');
+      document.getElementById('adminSlotsList').innerHTML=[0,1,2,3,4].map(i=>{
+        const a=admins[i];
+        return a?`<div class="flex justify-between p-3 rounded-xl bg-sci-50 dark:bg-sci-900/30"><div><p class="font-medium">${a.name}</p><p class="text-xs text-slate-500">${a.email}</p></div><span class="text-xs px-2 py-1 rounded-full bg-sci-600 text-white">${i+1}/5</span></div>`
+          :`<div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 text-sm text-slate-400">Empty slot ${i+1}/5</div>`;
+      }).join('');
+      const f=siteConfig.features||{};
+      document.getElementById('featCourses').checked=f.courses!==false;
+      document.getElementById('featModules').checked=f.modules!==false;
+      document.getElementById('featLibrary').checked=f.library!==false;
+      document.getElementById('featProgress').checked=f.progress!==false;
+
+      document.getElementById('announcementsList').innerHTML=(siteConfig.announcements||[]).map(a=>`
+        <div class="flex justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+          <div><p class="font-medium">${a.title}</p><p class="text-xs text-slate-500">${a.body||''}</p></div>
+          <div class="flex gap-1"><button onclick="editAnnouncement('${a.id}')" class="px-2 py-1 text-xs rounded-lg bg-slate-200 dark:bg-slate-700"><i class="fas fa-edit"></i></button>
+            <button onclick="deleteAnnouncement('${a.id}')" class="px-2 py-1 text-xs rounded-lg bg-red-50 text-red-600"><i class="fas fa-trash"></i></button></div>
+        </div>`).join('')||'<p class="text-sm text-slate-500">No announcements.</p>';
+
+      document.getElementById('allUsersList').innerHTML=`<table class="w-full text-sm"><thead><tr class="text-left text-slate-500 border-b"><th class="py-2">Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead><tbody>
+        ${users.map(u=>{
+          const st=u.status||'approved';
+          return `<tr class="border-b border-slate-100 dark:border-slate-800">
+            <td class="py-2 font-medium">${u.name}${u.id===currentUser.id?' (You)':''}</td>
+            <td class="text-slate-500">${u.email}</td>
+            <td><span class="px-2 py-0.5 rounded-full text-xs ${roleBadgeClass(u.role)}">${roleLabel(u.role)}</span>
+              <span class="ml-1 text-xs ${st==='pending'?'text-amber-600':st==='rejected'?'text-red-600':'text-emerald-600'}">${st}</span></td>
+            <td class="py-2">
+              ${st==='pending'&&u.id!==currentUser.id?`<button onclick="adminSetStatus('${u.id}','approved')" class="px-2 py-1 text-xs rounded-lg bg-emerald-600 text-white mr-1">Approve</button>
+                <button onclick="adminSetStatus('${u.id}','rejected')" class="px-2 py-1 text-xs rounded-lg bg-red-100 text-red-700">Reject</button>`:''}
+              ${u.id!==currentUser.id?`<button onclick="adminDeleteUser('${u.id}')" class="px-2 py-1 text-xs rounded-lg bg-red-50 text-red-600"><i class="fas fa-user-times"></i></button>`:''}
+            </td></tr>`;
+        }).join('')}</tbody></table>`;
+
+      document.getElementById('customFeaturesList').innerHTML=customFeatures.length?customFeatures.map(f=>`
+        <div class="flex justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+          <div class="flex items-center gap-3"><i class="fas ${f.icon||'fa-cubes'} text-sci-600"></i><div><p class="font-medium">${f.name}</p><p class="text-xs text-slate-500">${f.description||''}</p></div></div>
+          <div class="flex gap-1"><button onclick="currentCustomFeatureId='${f.id}';navigate('custom')" class="px-2 py-1 text-xs rounded-lg bg-sci-100 text-sci-700">Open</button>
+            <button onclick="deleteCustomFeature('${f.id}')" class="px-2 py-1 text-xs rounded-lg bg-red-50 text-red-600"><i class="fas fa-trash"></i></button></div>
+        </div>`).join(''):'<p class="text-sm text-slate-500">No custom features.</p>';
+    }
+
+    document.getElementById('saveFeaturesBtn')?.addEventListener('click',()=>{
+      siteConfig.features={ courses:document.getElementById('featCourses').checked, modules:document.getElementById('featModules').checked, library:document.getElementById('featLibrary').checked, progress:document.getElementById('featProgress').checked };
+      saveSiteConfig(); toast('Saved','success');
+    });
+    document.getElementById('btnAddAnnouncement')?.addEventListener('click',()=>{
+      const box=document.getElementById('announcementForm');
+      box.classList.remove('hidden');
+      box.innerHTML=`<input type="hidden" id="editAnnId" /><input id="annTitle" placeholder="Title" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+        <textarea id="annBody" rows="2" placeholder="Message" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea>
+        <input id="annLink" placeholder="Optional page link (e.g. modules)" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+        <div class="flex gap-2"><button id="saveAnnBtn" class="px-4 py-2 bg-sci-600 text-white rounded-xl text-sm">Save</button>
+          <button id="cancelAnnBtn" class="px-4 py-2 bg-slate-200 dark:bg-slate-700 rounded-xl text-sm">Cancel</button></div>`;
+      document.getElementById('cancelAnnBtn').onclick=()=>box.classList.add('hidden');
+      document.getElementById('saveAnnBtn').onclick=()=>{
+        const title=document.getElementById('annTitle').value.trim(); if(!title){ toast('Title required','error'); return; }
+        const id=document.getElementById('editAnnId').value||uid();
+        const item={ id, title, body:document.getElementById('annBody').value.trim(), link:document.getElementById('annLink').value.trim() };
+        if(!siteConfig.announcements) siteConfig.announcements=[];
+        const idx=siteConfig.announcements.findIndex(a=>a.id===id);
+        if(idx>=0) siteConfig.announcements[idx]=item; else siteConfig.announcements.unshift(item);
+        saveSiteConfig(); box.classList.add('hidden'); renderAdminPanel(); toast('Saved','success');
+      };
+    });
+    window.editAnnouncement=(id)=>{
+      const a=(siteConfig.announcements||[]).find(x=>x.id===id); if(!a) return;
+      document.getElementById('btnAddAnnouncement').click();
+      setTimeout(()=>{ document.getElementById('editAnnId').value=a.id; document.getElementById('annTitle').value=a.title; document.getElementById('annBody').value=a.body||''; document.getElementById('annLink').value=a.link||''; },50);
+    };
+    window.deleteAnnouncement=(id)=>{ if(!confirm('Delete?')) return; siteConfig.announcements=(siteConfig.announcements||[]).filter(a=>a.id!==id); saveSiteConfig(); renderAdminPanel(); };
+    window.adminSetStatus=(userId,status)=>{
+      const users=getUsers(); const t=users.find(u=>u.id===userId); if(!t) return;
+      t.status=status; saveUsers(users); toast(status==='approved'?'Approved':'Rejected','success'); renderAdminPanel();
+    };
+    window.adminDeleteUser=(userId)=>{
+      if(userId===currentUser.id){ toast('Cannot remove yourself','error'); return; }
+      const users=getUsers(); const t=users.find(u=>u.id===userId); if(!t) return;
+      if((t.role==='admin'||t.role==='developer')&&users.filter(u=>(u.role==='admin'||u.role==='developer')&&u.id!==userId).length===0){ toast('Cannot remove last Main Admin','error'); return; }
+      if(!confirm(`Remove ${t.name}?`)) return;
+      saveUsers(users.filter(u=>u.id!==userId)); toast('Removed','success'); renderAdminPanel();
+    };
+
+    document.getElementById('btnAddCustomFeature')?.addEventListener('click',()=>{
+      if(!canDevelopFeatures()){ toast('Main Admin only','error'); return; }
+      const box=document.getElementById('customFeatureForm');
+      box.classList.remove('hidden');
+      box.innerHTML=`<input id="cfName" placeholder="Feature name" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+        <select id="cfIcon" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <option value="fa-cubes">Cubes</option><option value="fa-flask">Flask</option><option value="fa-microchip">Chip</option><option value="fa-rocket">Rocket</option><option value="fa-lightbulb">Bulb</option>
+        </select>
+        <textarea id="cfDesc" rows="2" placeholder="Description" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea>
+        <div class="flex gap-2"><button id="saveCfBtn" class="px-4 py-2 bg-sci-600 text-white rounded-xl text-sm">Save</button>
+          <button id="cancelCfBtn" class="px-4 py-2 bg-slate-200 dark:bg-slate-700 rounded-xl text-sm">Cancel</button></div>`;
+      document.getElementById('cancelCfBtn').onclick=()=>box.classList.add('hidden');
+      document.getElementById('saveCfBtn').onclick=()=>{
+        const name=document.getElementById('cfName').value.trim(); if(!name){ toast('Name required','error'); return; }
+        customFeatures.push({ id:uid(), name, icon:document.getElementById('cfIcon').value, description:document.getElementById('cfDesc').value.trim(), targets:['student','teacher','principal','developer'], createdBy:currentUser.id, createdAt:Date.now() });
+        saveCustomFeatures(); box.classList.add('hidden'); renderCustomNav(); renderAdminPanel(); toast('Feature added','success');
+      };
+    });
+    window.deleteCustomFeature=(id)=>{ if(!confirm('Delete feature and content?')) return; customFeatures=customFeatures.filter(f=>f.id!==id); customEntries=customEntries.filter(e=>e.featureId!==id); saveCustomFeatures(); saveCustomEntries(); renderCustomNav(); renderAdminPanel(); };
+
+    function renderCustomPage(){
+      const feat=customFeatures.find(f=>f.id===currentCustomFeatureId);
+      if(!feat){ document.getElementById('customPageTitle').textContent='Feature not found'; document.getElementById('customEntriesList').innerHTML='<p class="text-slate-500">Select from Admin or menu.</p>'; return; }
+      document.getElementById('customPageTitle').textContent=feat.name;
+      document.getElementById('customPageDesc').textContent=feat.description||'';
+      const staffOk=isTeacher()||isLeadership();
+      document.getElementById('btnNewCustomEntry').classList.toggle('hidden',!staffOk);
+      const entries=customEntries.filter(e=>e.featureId===feat.id);
+      document.getElementById('customEntriesList').innerHTML=entries.length?entries.map(e=>`
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border"><h3 class="font-bold text-lg">${e.title}</h3>
+          ${e.content?`<p class="text-sm mt-2 whitespace-pre-line">${e.content}</p>`:''}</div>`).join(''):'<p class="text-slate-500 text-center py-10">No content yet.</p>';
+    }
+    document.getElementById('btnNewCustomEntry')?.addEventListener('click',()=>{
+      const box=document.getElementById('customEntryForm');
+      box.classList.remove('hidden');
+      box.innerHTML=`<h3 class="font-bold">Add Content</h3>
+        <input id="ceTitle" placeholder="Title" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+        <textarea id="ceContent" rows="3" placeholder="Content" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea>
+        <div class="flex gap-2"><button id="saveCeBtn" class="px-4 py-2 bg-sci-600 text-white rounded-xl text-sm">Save</button>
+          <button id="cancelCeBtn" class="px-4 py-2 bg-slate-200 dark:bg-slate-700 rounded-xl text-sm">Cancel</button></div>`;
+      document.getElementById('cancelCeBtn').onclick=()=>box.classList.add('hidden');
+      document.getElementById('saveCeBtn').onclick=()=>{
+        const title=document.getElementById('ceTitle').value.trim(); if(!title||!currentCustomFeatureId){ toast('Title required','error'); return; }
+        customEntries.unshift({ id:uid(), featureId:currentCustomFeatureId, title, content:document.getElementById('ceContent').value.trim(), activities:'', study:'', file:null, createdBy:currentUser.id, createdAt:Date.now() });
+        saveCustomEntries(); box.classList.add('hidden'); renderCustomPage(); toast('Added','success');
+      };
+    });
+
+    // ==================== INIT ====================
+    loadData();
+    if(currentUser) showApp();
+  </script>
+</body>
+</html>
